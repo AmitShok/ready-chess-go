@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/psx_lit.gdshader" id="1_tn82m"]
+[ext_resource type="Texture2D" path="res://assets/textures/carpet.png" id="2_xtdbi"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_tn82m")
+shader_parameter/albedo_tex = ExtResource("2_xtdbi")
+shader_parameter/albedo = null
+shader_parameter/emission_color = null
+shader_parameter/uv_scale = Vector2(24, 1)
+shader_parameter/affine = null
+shader_parameter/snap_vertices = null

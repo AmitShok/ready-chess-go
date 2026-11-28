@@ -1,0 +1,45 @@
+# Validation: 29 November 2026
+
+Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compatibility renderer on an NVIDIA RTX 5060 Laptop GPU. All suites run with `powershell -File tools/run_tests.ps1`. Every test uses an isolated save profile (`--save-profile=<name>`, writing `user://test_<name>.cfg`) and the Dummy audio driver, so the player's own save is never touched.
+
+## Rules and board generator: 34 / 34 passed
+
+`tests/rules_test.tscn` drives `ChessMoves` against a stand-in board and `LaneGen` directly.
+
+- **Open board:** pawn (4 moves), knight (8), king (8), rook and bishop (12 each), queen (24); no move lands on its own square.
+- **Edges:** king in a corner of rank 0 has 3 moves; the a-file bishop only goes right; the back-move limit holds; nothing lands past the last generated rank.
+- **Blocking:** a wall stops the pawn's step and double step but not its diagonals; walls stop rook slides; the knight jumps a full ring of walls but can't land on one; a walled-in king has no moves.
+- **Abyss:** you may step out over the abyss; from a drifting slab, a solid rank snaps you to a square while moving along the abyss keeps the fractional file; no landing off the side.
+- **Aiming:** the knight's default advance is a long forward L, the king's is straight ahead; the arrow-key cursor picks the expected squares; squares are named in chess notation.
+- **Generator:** same seed, same board (400 ranks); first four ranks plain; rank 0 empty; all four lane types appear; never more than 4 obstacles on a rank; every patrol has movers; every abyss has at least two slabs; difficulty runs 0 to 1.
+
+## Gameplay: 47 / 47 passed
+
+`tests/gameplay_test.tscn` instantiates the real `scenes/game.tscn` and steps it at 60 fps on hand-built ranks.
+
+- **Title and countdown:** opens on the title; locked pieces show their unlock rank; PLAY starts READY, CHESS, GO! in order, then play.
+- **Moving:** start on e1; the camera waits for the first move; the king has 5 moves on rank 0; illegal moves and moves mid-hop are refused; landing updates the rank, score and square name; a column blocks a square but not its diagonal.
+- **Patrols:** landing on a rook is a capture; the game over panel names the cause and rank; an empty patrol square is safe until a rook slides into you.
+- **Abyss:** open abyss is a fall; a slab is safe, you stand on one of its squares, it carries you, and riding it past the i-file sweeps you off.
+- **Queen's Line:** a CHECK! warning comes before the queen takes you; crossing after she has passed is safe.
+- **The Hand:** the camera creeps after the first move; dawdling raises the danger; the Hand takes you, carries the piece away, and the panel reads REMOVED FROM PLAY.
+- **Promotion:** a pawn landing on gold is promoted; the square is used up; records stay with the chosen piece.
+- **Pause:** pausing freezes the board and the creep; resuming carries on.
+- **Mouse:** clicking a projected square picks that move; clicking empty sky picks nothing.
+- **Records:** a finished run is recorded, rank 25 unlocks the bishop (not the rook), the panel announces it, and it's on disk in the isolated test file.
+
+## Rendered review
+
+`tests/capture.tscn` renders a staged run with a real window and writes `docs/screenshots/`. Each shot was reviewed by eye. Fixes made from that review:
+
+- The camera was too low: when the Hand struck, the piece was already off the bottom of the screen. The camera is now steeper (11 up, 5.6 back, 40° FOV) with less look-ahead, and the Hand line moved from 3.2 to 2.7 ranks, so the piece is always visible; the camera also pans back to watch the grab.
+- The knight read as a flat slab from behind. It now always faces left or right, in profile.
+- The Hand's forearm pointed away from the camera and read as a pale streak; it now reaches in from the viewer's side.
+- The charging black queen was nearly invisible in the fog; she is now bigger and lacquered red-hot.
+- Black pieces were slightly brightened with a cold sheen, and their eyes enlarged.
+- A stale "PROMOTED" toast could carry into the next run; it is now cleared on restart.
+
+## Known limits
+
+- Leaked-object warnings at exit in headless runs come from shared meshes and materials cached for the whole session (`Kit`). They are harmless.
+- Not yet checked: a web or mobile export, and gamepad input on real hardware (bindings are in `SaveData._setup_input`).

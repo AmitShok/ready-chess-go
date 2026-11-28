@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/psx_lit.gdshader" id="1_yku7v"]
+[ext_resource type="Texture2D" path="res://assets/textures/ebony.png" id="2_n6d7y"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_yku7v")
+shader_parameter/albedo_tex = ExtResource("2_n6d7y")
+shader_parameter/albedo = Color(1.6, 1.2, 1.2, 1)
+shader_parameter/emission_color = Color(0.32, 0.03, 0.02, 1)
+shader_parameter/uv_scale = null
+shader_parameter/affine = null
+shader_parameter/snap_vertices = null

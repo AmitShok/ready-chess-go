@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/psx_lit.gdshader" id="1_7x4n4"]
+[ext_resource type="Texture2D" path="res://assets/textures/tile_blood_ebony.png" id="2_nfrcf"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_7x4n4")
+shader_parameter/albedo_tex = ExtResource("2_nfrcf")
+shader_parameter/albedo = null
+shader_parameter/emission_color = null
+shader_parameter/uv_scale = null
+shader_parameter/affine = null
+shader_parameter/snap_vertices = null

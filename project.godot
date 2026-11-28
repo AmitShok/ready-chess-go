@@ -1,0 +1,62 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Ready Chess Go"
+config/description="An endless crossing game on a cursed chessboard. You are one chess piece, and you may only move the way that piece moves."
+run/main_scene="res://scenes/game.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0.035, 0.035, 0.05, 1)
+boot_splash/stretch_mode=0
+boot_splash/use_filter=false
+boot_splash/image="res://assets/textures/game_icon.png"
+config/icon="res://assets/textures/game_icon.png"
+
+[audio]
+
+general/default_playback_type.web=0
+
+[autoload]
+
+SaveData="*res://scripts/autoload/save_data.gd"
+Sfx="*res://scripts/autoload/sfx.gd"
+
+[display]
+
+window/size/viewport_width=480
+window/size/viewport_height=270
+window/size/window_width_override=1440
+window/size/window_height_override=810
+window/stretch/mode="viewport"
+window/stretch/scale_mode="integer"
+
+[importer_defaults]
+
+texture={
+"compress/mode": 0,
+"detect_3d/compress_to": 0,
+"mipmaps/generate": false
+}
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.035, 0.035, 0.05, 1)
+anti_aliasing/quality/msaa_3d=0
+
+[shader_globals]
+
+psx_snap_res={
+"type": "vec2",
+"value": Vector2(240, 135)
+}

@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/psx_lit.gdshader" id="1_5o75q"]
+[ext_resource type="Texture2D" path="res://assets/textures/iron.png" id="2_tfrbd"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_5o75q")
+shader_parameter/albedo_tex = ExtResource("2_tfrbd")
+shader_parameter/albedo = null
+shader_parameter/emission_color = null
+shader_parameter/uv_scale = null
+shader_parameter/affine = null
+shader_parameter/snap_vertices = null

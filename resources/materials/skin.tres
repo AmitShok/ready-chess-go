@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/psx_lit.gdshader" id="1_jr1kd"]
+[ext_resource type="Texture2D" path="res://assets/textures/skin.png" id="2_vssoy"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_jr1kd")
+shader_parameter/albedo_tex = ExtResource("2_vssoy")
+shader_parameter/albedo = null
+shader_parameter/emission_color = Color(0.05, 0.045, 0.045, 1)
+shader_parameter/uv_scale = null
+shader_parameter/affine = null
+shader_parameter/snap_vertices = null

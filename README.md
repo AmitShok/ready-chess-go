@@ -1,0 +1,147 @@
+<div align="center">
+
+<img src="assets/textures/game_icon.png" alt="Ready Chess Go icon" width="96">
+
+# READY CHESS GO
+
+### The board never ends. Move as your piece moves.
+
+An endless **lane-crossing game** on a cursed chessboard, in the style of an old PlayStation game.<br>
+You are one chess piece, and you may only ever move the way that piece moves.
+
+![Godot 4.7](https://img.shields.io/badge/Godot-4.7-478CBF?logo=godotengine&logoColor=white)
+![GDScript](https://img.shields.io/badge/GDScript-typed-355570)
+![Platform](https://img.shields.io/badge/platform-Windows-0078D6)
+![Status](https://img.shields.io/badge/status-in%20development-f2c440)
+
+<img src="docs/screenshots/play_start.png" alt="The first ranks of the board" width="860">
+
+</div>
+
+---
+
+## About
+
+A bell rings: *READY... CHESS... GO!* You are a single ivory piece at the bottom of a chessboard that goes on forever into the fog. Black rooks slide across the ranks. Files of black pawns march past. Whole ranks have crumbled into the abyss, leaving broken squares drifting over the dark. On the crimson runners a bell tolls, and the black queen charges. Move only as your piece is allowed to, keep advancing, and don't dawdle: somewhere above the board is a hand, and it removes pieces that stop playing.
+
+## How to play
+
+| Control | Action |
+| --- | --- |
+| **Mouse** | Click any marked square to move there (hovering aims) |
+| **Arrows / WASD** | Move the aim between legal squares |
+| **Space / Enter** | Move to the aimed square (gold brackets). With no aim it advances one rank |
+| **Esc / P** | Pause |
+| **R** | Restart the run |
+| **M** | Mute |
+| Gamepad | D-pad / left stick aim, A moves, Start pauses, Y restarts |
+
+Every legal square is outlined. A **red** outline over the abyss means there's no slab there *right now*: you can still jump, and you'd better time it.
+
+## The pieces
+
+| Piece | Moves | Unlocked |
+| --- | --- | --- |
+| **Pawn** | Forward one, diagonally forward one, or a double step. Never sideways, never back. | From the start |
+| **Knight** | The L. Jumps over anything standing in the way. | From the start |
+| **King** | One square in any direction. | From the start |
+| **Bishop** | Diagonals, up to 3 squares. Columns and statues stop it. | Reach rank 25 |
+| **Rook** | Straight lines, up to 3 squares. Columns and statues stop it. | Reach rank 50 |
+| **Queen** | Any line, up to 3 squares. | Reach rank 100 |
+
+Sliding pieces are capped at 3 squares so they can't fly across the whole board in one move. Best ranks are kept for each piece.
+
+## The board
+
+| Rank | What happens |
+| --- | --- |
+| **Plain ranks** | Bone and ebony marble. Broken columns, fallen stone pieces, gravestones and candelabras stand on some squares and block them. |
+| **Patrol ranks** | Blood-stained squares. Black rooks slide across fast; files of two or three black pawns march across slowly. Be on their square and you're taken. Their red eyes glow through the fog. |
+| **The abyss** | The rank has fallen away. Broken slabs of board drift across, alternating direction rank to rank. Land on one and it carries you. Ride it past the a- or i-file and you're swept off. |
+| **The Queen's Line** | A crimson runner between two iron lamps. The lamps turn red, a bell tolls (and **CHECK!** flashes if you're standing on it), then the black queen tears across the whole rank. |
+| **Promotion squares** | Rare gold squares with a floating crown. Land on one and you're promoted to a random other piece for the rest of the run. A pawn's best friend. |
+| **Gravestones** | Every tenth rank has one at the edge of the board, carved with the rank number. |
+
+The board gets harder as you climb: faster patrols, longer patrol stretches, shorter slabs with wider gaps, more frequent charges. It tops out at rank 220.
+
+### The Hand
+
+The camera starts creeping forward once you make your first move, and speeds up the higher you get. Fall behind it and the Hand's shadow spreads over your piece while a heartbeat speeds up and the screen bleeds red. Fall too far behind and the Hand reaches down out of the dark, closes around your piece and lifts it off the board. **REMOVED FROM PLAY.**
+
+## Screenshots
+
+| | |
+| --- | --- |
+| <img src="docs/screenshots/title.png" width="420"> | <img src="docs/screenshots/patrol.png" width="420"> |
+| *Title: pick your piece* | *A knight's legal moves among the patrols* |
+| <img src="docs/screenshots/promotion.png" width="420"> | <img src="docs/screenshots/queen_charge.png" width="420"> |
+| *Promoted on a gold square; the abyss ahead* | *The black queen charges the Queen's Line* |
+| <img src="docs/screenshots/hand_shadow.png" width="420"> | <img src="docs/screenshots/hand_grab.png" width="420"> |
+| *Dawdling: the Hand's shadow and the red bleed* | *Removed from play* |
+| <img src="docs/screenshots/game_over.png" width="420"> | <img src="docs/screenshots/options.png" width="420"> |
+| *Checkmate* | *Options* |
+
+## Art direction: PS1 gloom
+
+Everything is rendered at **480 x 270** and scaled up with whole-pixel steps, then finished the way PlayStation hardware drew things:
+
+- **Wobbling vertices:** every vertex snaps to a coarse screen grid (`psx_snap_res`, a global shader uniform), so edges swim as the camera moves.
+- **Affine texture warping:** textures are interpolated without perspective correction.
+- **Per-vertex lighting** (Gouraud) and nearest-neighbour 32 x 32 pixel textures.
+- **Low colour depth and ordered dithering:** a whole-screen pass crushes colour to a few levels per channel and hides the banding with a 4 x 4 Bayer pattern, like the PS1's dither hardware. It can be switched off in Options.
+- **Gloom:** thick exponential fog, a cold drained grade, a heavy vignette, a dim moon, warm candle and lantern light, and red eyes that shine through the fog.
+
+## Sound
+
+All sound is designed in code and baked to WAV by `tools/build_sfx.gd`: wooden pieces knocking on marble (modal synthesis), cast bronze bells for the countdown and the Queen's Line toll, a crack-and-slam for captures, a falling howl into the abyss, the Hand's groan and creaking knuckles, a heartbeat, a crypt ambience of wind and distant bells, and a slow organ dirge in A minor.
+
+## Saves
+
+Settings, best rank per piece, overall best and run count are kept in `user://ready_chess_go.cfg` (on Windows: `%APPDATA%\Godot\app_userdata\Ready Chess Go\`). Debug builds: press **U** on the title screen to unlock every piece.
+
+## Project structure
+
+```
+assets/       textures (PNG), models (.res meshes), audio (WAV), fonts, source (.aseprite masters)
+docs/         DESIGN.md, VALIDATION.md, screenshots/
+resources/    PSX materials (.tres), UI theme
+scenes/       game.tscn (the whole game: world, HUD, title, options, pause, game over)
+scripts/
+  autoload/   save_data.gd (settings, records, input map), sfx.gd (audio)
+  core/       chess_moves.gd (the rules), lane_gen.gd (seeded board generator)
+  world/      board, lane, player_piece, piece_model, the_hand, move_markers, kit
+  ui/         hud, title, options, pause_menu, game_over
+  game.gd     the run: states, camera creep, moves, deaths
+shaders/      psx_lit, psx_unlit, psx_glow, psx_decal, psx_screen
+tests/        rules_test, gameplay_test, capture (screenshots)
+tools/        build_art.ps1 + art_*.lua (Aseprite), build_models.gd, build_sfx.gd,
+              build_all.ps1, godot.ps1, run_tests.ps1
+```
+
+## Building the assets
+
+Every generated asset can be rebuilt from source:
+
+```powershell
+powershell -File tools/build_all.ps1
+```
+
+That runs, in order: the Aseprite Lua scripts (`tools/art_*.lua`, each keeps an editable `.aseprite` master in `assets/source/`), a Godot import, `tools/build_models.gd` (the lathe-turned chess pieces, props, the Hand and every PSX material), `tools/build_sfx.gd`, then a final import. The chess pieces are turned from radius/height profiles exactly like real pieces, at 10 sides with flat facets.
+
+## Tests
+
+```powershell
+powershell -File tools/run_tests.ps1
+```
+
+Two headless suites, each with its own isolated save profile and silent audio: the rules and board generator (34 checks) and full gameplay on the real scene (47 checks). See [docs/VALIDATION.md](docs/VALIDATION.md). Screenshots are re-rendered with:
+
+```powershell
+powershell -File tools/godot.ps1 --audio-driver Dummy res://tests/capture.tscn -- --save-profile=capture
+```
+
+## Credits
+
+- Game, code, pixel art, models, sound and music: Floor 38 Studio
+- Font: m6x11 by Daniel Linssen ([managore.itch.io/m6x11](https://managore.itch.io/m6x11)), free with attribution
+- Built with [Godot Engine 4.7](https://godotengine.org)

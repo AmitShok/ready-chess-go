@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/psx_glow.gdshader" id="1_e1v5f"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_e1v5f")
+shader_parameter/albedo = Color(1, 0.16, 0.08, 1)
+shader_parameter/flicker = null

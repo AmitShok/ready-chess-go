@@ -1,0 +1,99 @@
+extends Node
+## Renders the README screenshots into docs/screenshots/ (needs a real window,
+## not --headless). Each shot is the 480 x 270 console frame scaled 3x.
+##   godot --path . res://tests/capture.tscn -- --save-profile=capture
+
+const DT := 1.0 / 60.0
+const OUT := "res://docs/screenshots/"
+
+var game: Node3D
+
+
+func run(seconds: float) -> void:
+	for i in int(seconds / DT):
+		game.step(DT)
+
+
+func shot(name: String) -> void:
+	for i in 3:
+		await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	img.resize(img.get_width() * 3, img.get_height() * 3, Image.INTERPOLATE_NEAREST)
+	img.save_png(ProjectSettings.globalize_path(OUT + name + ".png"))
+	print("  saved ", name)
+
+
+func _ready() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	SaveData.best = {"knight": 41, "king": 18}
+	SaveData.best_overall = 41
+	SaveData.runs = 12
+	game = load("res://scenes/game.tscn").instantiate()
+	add_child(game)
+	game.set_process(false)
+	game._rng.seed = 38
+	game.to_title()
+	run(1.0)
+	await shot("title")
+
+	# A staged opening: plain ranks, a patrol, the abyss and the Queen's Line.
+	game._rng.seed = 7
+	game.start_run("knight")
+	game.skip_countdown()
+	var b: Board = game.board
+	b.set_lane(1, {"type": "rank", "obstacles": [{"col": 2, "kind": "candles", "var": 0, "rot": 0.4, "h": 1.0}, {"col": 6, "kind": "column", "var": 0, "rot": 0.0, "h": 0.8}], "promo": -1, "deco": [{"x": -3.0, "kind": "obelisk", "h": 1.2, "rot": 0.3, "var": 0}]})
+	b.set_lane(2, {"type": "patrol", "dir": 1, "speed": 0.6, "movers": [{"x": 0.5, "kind": "rook"}, {"x": 7.6, "kind": "rook"}], "deco": []})
+	b.set_lane(3, {"type": "patrol", "dir": -1, "speed": 0.9, "movers": [{"x": 1.0, "kind": "pawn"}, {"x": 2.05, "kind": "pawn"}, {"x": 3.1, "kind": "pawn"}], "deco": [{"x": 11.0, "kind": "giant", "h": 0.8, "rot": 0.6, "var": 5}]})
+	b.set_lane(4, {"type": "rank", "obstacles": [{"col": 2, "kind": "fallen", "var": 4, "rot": 0.7, "h": 1.0}, {"col": 0, "kind": "tomb", "var": 2, "rot": 0.0, "h": 1.0}], "promo": 6, "deco": []})
+	b.set_lane(5, {"type": "abyss", "dir": 1, "speed": 0.8, "platforms": [{"x": 1.0, "len": 3}, {"x": 6.5, "len": 2}, {"x": 11.0, "len": 3}]})
+	b.set_lane(6, {"type": "abyss", "dir": -1, "speed": 1.1, "platforms": [{"x": 3.5, "len": 4}, {"x": 9.0, "len": 2}]})
+	b.set_lane(7, {"type": "rank", "obstacles": [{"col": 3, "kind": "candles", "var": 1, "rot": 1.0, "h": 1.0}], "promo": -1, "deco": []})
+	var ql: Lane = b.set_lane(8, {"type": "queen_line", "dir": 1, "first": 3.0, "gap_min": 4.0, "gap_max": 5.0, "seed": 2, "deco": [{"x": -2.5, "kind": "candles", "h": 1.0, "rot": 0.0, "var": 0}]})
+	b.set_lane(9, {"type": "rank", "obstacles": [], "promo": -1, "deco": []})
+	run(0.4)
+	await shot("play_start")
+	game.move_by(1, 2)
+	run(0.6)
+	await shot("patrol")
+	game.move_by(1, 2)
+	run(0.4)
+	await shot("promotion")
+	for i in 600:
+		game.step(DT)
+		if ql.is_warning() and ql.charge_timer < 0.6:
+			break
+	await shot("queen_line")
+	for i in 600:
+		game.step(DT)
+		if ql.charge_state == "charge" and ql.queen_x > 2.5:
+			break
+	await shot("queen_charge")
+	print("  staged run alive: ", game.player.alive, " as ", game.player.kind)
+
+	# The Hand.
+	game._rng.seed = 9
+	game.start_run("king")
+	game.skip_countdown()
+	game.board.set_lane(1, {"type": "rank", "obstacles": [], "promo": -1, "deco": []})
+	game.move_by(0, 1)
+	run(0.3)
+	for i in int(30.0 / DT):
+		game.step(DT)
+		if game._danger > 0.85:
+			break
+	await shot("hand_shadow")
+	for i in int(30.0 / DT):
+		game.step(DT)
+		if game.state == game.State.DEAD:
+			break
+	run(0.85)
+	await shot("hand_grab")
+	run(2.2)
+	await shot("game_over")
+
+	game.to_title()
+	game.title.close()
+	game.options.open()
+	await shot("options")
+	print("capture done")
+	get_tree().quit()

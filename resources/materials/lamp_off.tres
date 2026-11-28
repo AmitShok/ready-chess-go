@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/psx_unlit.gdshader" id="1_wy6er"]
+[ext_resource type="Texture2D" path="res://assets/textures/white.png" id="2_b82tk"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_wy6er")
+shader_parameter/albedo_tex = ExtResource("2_b82tk")
+shader_parameter/albedo = Color(0.2, 0.07, 0.06, 1)
+shader_parameter/uv_scale = null
+shader_parameter/uv_scroll = null
+shader_parameter/affine = null
+shader_parameter/pulse = null
+shader_parameter/pulse_speed = null

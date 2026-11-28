@@ -1,0 +1,16 @@
+# Ready Chess Go: project instructions
+
+## Workflow
+
+- Godot 4.7 (GL Compatibility). Run Godot only through `tools/godot.ps1` (it uses the Desktop copy of 4.7). Never stop other Godot processes: the owner's editor may be open.
+- After any change, run `powershell -File tools/run_tests.ps1` and keep both suites green. Tests use `--save-profile=<name>` and the Dummy audio driver; never write to the player's real save (`user://ready_chess_go.cfg`).
+- When visuals change, re-render `docs/screenshots/` with `tests/capture.tscn` and look at them before calling the change done.
+- Keep `README.md` (pieces, lanes, controls, saves, structure) and `docs/VALIDATION.md` current in the same change.
+- Commit each finished, tested change with a descriptive message and push it to the project's GitHub repository once it exists. Never force-push.
+
+## Art and audio
+
+- Art direction: PS1 gloom. 480 x 270 viewport, vertex snapping, affine textures, per-vertex light, dithered low colour, heavy fog. Keep new materials on the `psx_*` shaders.
+- Pixel textures and icons come from the Aseprite Lua scripts in `tools/art_*.lua` (masters kept in `assets/source/`). Meshes and materials come from `tools/build_models.gd`. Sounds come from `tools/build_sfx.gd`. Rebuild everything with `tools/build_all.ps1`.
+- UI is laid out as nodes in `scenes/game.tscn`, not built in code.
+- The camera stays locked to the board's centre with no smoothing or lag, and the player's piece must always be on screen.

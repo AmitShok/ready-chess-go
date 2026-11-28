@@ -1,0 +1,596 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/game.gd" id="1_game"]
+[ext_resource type="Script" path="res://scripts/world/board.gd" id="2_board"]
+[ext_resource type="Script" path="res://scripts/world/player_piece.gd" id="3_player"]
+[ext_resource type="Script" path="res://scripts/world/move_markers.gd" id="4_markers"]
+[ext_resource type="Script" path="res://scripts/world/the_hand.gd" id="5_hand"]
+[ext_resource type="Shader" path="res://shaders/psx_screen.gdshader" id="6_screen"]
+[ext_resource type="Theme" path="res://resources/ui_theme.tres" id="7_theme"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="8_hud"]
+[ext_resource type="Script" path="res://scripts/ui/title.gd" id="9_title"]
+[ext_resource type="Script" path="res://scripts/ui/options.gd" id="10_options"]
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="11_pause"]
+[ext_resource type="Script" path="res://scripts/ui/game_over.gd" id="12_over"]
+[ext_resource type="Texture2D" path="res://assets/textures/icon_knight.png" id="13_icon"]
+
+[sub_resource type="Environment" id="Environment_crypt"]
+background_mode = 1
+background_color = Color(0.035, 0.035, 0.05, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.36, 0.38, 0.5, 1)
+ambient_light_energy = 0.55
+fog_enabled = true
+fog_light_color = Color(0.035, 0.035, 0.05, 1)
+fog_density = 0.055
+fog_sky_affect = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_screen"]
+shader = ExtResource("6_screen")
+shader_parameter/levels = 22.0
+shader_parameter/dither_amount = 1.0
+shader_parameter/desaturate = 0.22
+shader_parameter/vignette = 0.9
+shader_parameter/danger = 0.0
+shader_parameter/flash = Color(0, 0, 0, 0)
+shader_parameter/enabled = true
+
+[node name="Game" type="Node3D"]
+script = ExtResource("1_game")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_crypt")
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.95, -0.55, 0)
+light_color = Color(0.62, 0.66, 0.88, 1)
+light_energy = 0.8
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0.8, 0, -0.8, 0.6, 1.3, 9.4, 4.7)
+fov = 40.0
+near = 0.1
+far = 60.0
+
+[node name="Board" type="Node3D" parent="."]
+script = ExtResource("2_board")
+
+[node name="Player" type="Node3D" parent="."]
+script = ExtResource("3_player")
+
+[node name="MoveMarkers" type="Node3D" parent="."]
+script = ExtResource("4_markers")
+
+[node name="TheHand" type="Node3D" parent="."]
+script = ExtResource("5_hand")
+
+[node name="Screen" type="CanvasLayer" parent="."]
+
+[node name="PsxFilter" type="ColorRect" parent="Screen"]
+material = SubResource("ShaderMaterial_screen")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="Hud" type="Control" parent="UI"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("7_theme")
+script = ExtResource("8_hud")
+
+[node name="Score" type="Label" parent="UI/Hud"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 2.0
+offset_right = 150.0
+offset_bottom = 34.0
+theme_override_font_sizes/font_size = 32
+text = "0"
+
+[node name="Square" type="Label" parent="UI/Hud"]
+modulate = Color(0.8, 0.75, 0.65, 1)
+layout_mode = 0
+offset_left = 11.0
+offset_top = 32.0
+offset_right = 150.0
+offset_bottom = 48.0
+text = "e1"
+
+[node name="Piece" type="Label" parent="UI/Hud"]
+modulate = Color(0.7, 0.66, 0.58, 1)
+layout_mode = 0
+offset_left = 11.0
+offset_top = 46.0
+offset_right = 160.0
+offset_bottom = 62.0
+text = "KNIGHT"
+
+[node name="Best" type="Label" parent="UI/Hud"]
+modulate = Color(0.75, 0.7, 0.6, 1)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -150.0
+offset_top = 6.0
+offset_right = -10.0
+offset_bottom = 22.0
+grow_horizontal = 0
+text = "BEST 0"
+horizontal_alignment = 2
+
+[node name="Toast" type="Label" parent="UI/Hud"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 70.0
+offset_bottom = 90.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.4, 1)
+text = "PROMOTED"
+horizontal_alignment = 1
+
+[node name="Check" type="Label" parent="UI/Hud"]
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 34.0
+offset_bottom = 60.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.95, 0.18, 0.12, 1)
+theme_override_font_sizes/font_size = 32
+text = "CHECK!"
+horizontal_alignment = 1
+
+[node name="Big" type="Label" parent="UI/Hud"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(240, 135)
+theme_override_colors/font_color = Color(0.9, 0.85, 0.72, 1)
+theme_override_colors/font_shadow_color = Color(0.35, 0.03, 0.02, 1)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 64
+text = "READY"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Hint" type="Label" parent="UI/Hud"]
+modulate = Color(0.75, 0.7, 0.62, 1)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -20.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "CLICK A MARKED SQUARE  -  OR ARROWS TO AIM, SPACE TO MOVE"
+horizontal_alignment = 1
+
+[node name="Title" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("7_theme")
+script = ExtResource("9_title")
+
+[node name="Shade" type="ColorRect" parent="UI/Title"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.01, 0.01, 0.02, 0.5)
+
+[node name="Center" type="CenterContainer" parent="UI/Title"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="UI/Title/Center"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Logo" type="HBoxContainer" parent="UI/Title/Center/Box"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Ready" type="Label" parent="UI/Title/Center/Box/Logo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.8, 0.66, 1)
+theme_override_colors/font_shadow_color = Color(0.3, 0.03, 0.02, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 48
+text = "READY"
+
+[node name="Chess" type="Label" parent="UI/Title/Center/Box/Logo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.12, 0.09, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 48
+text = "CHESS"
+
+[node name="Go" type="Label" parent="UI/Title/Center/Box/Logo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.8, 0.66, 1)
+theme_override_colors/font_shadow_color = Color(0.3, 0.03, 0.02, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 48
+text = "GO"
+
+[node name="Tag" type="Label" parent="UI/Title/Center/Box"]
+modulate = Color(0.62, 0.58, 0.54, 1)
+layout_mode = 2
+text = "THE BOARD NEVER ENDS. MOVE AS YOUR PIECE MOVES."
+horizontal_alignment = 1
+
+[node name="Pieces" type="HBoxContainer" parent="UI/Title/Center/Box"]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Pawn" type="Button" parent="UI/Title/Center/Box/Pieces"]
+custom_minimum_size = Vector2(68, 46)
+layout_mode = 2
+toggle_mode = true
+text = "PAWN"
+icon = ExtResource("13_icon")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Knight" type="Button" parent="UI/Title/Center/Box/Pieces"]
+custom_minimum_size = Vector2(68, 46)
+layout_mode = 2
+toggle_mode = true
+text = "KNIGHT"
+icon = ExtResource("13_icon")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Bishop" type="Button" parent="UI/Title/Center/Box/Pieces"]
+custom_minimum_size = Vector2(68, 46)
+layout_mode = 2
+toggle_mode = true
+text = "BISHOP"
+icon = ExtResource("13_icon")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Rook" type="Button" parent="UI/Title/Center/Box/Pieces"]
+custom_minimum_size = Vector2(68, 46)
+layout_mode = 2
+toggle_mode = true
+text = "ROOK"
+icon = ExtResource("13_icon")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Queen" type="Button" parent="UI/Title/Center/Box/Pieces"]
+custom_minimum_size = Vector2(68, 46)
+layout_mode = 2
+toggle_mode = true
+text = "QUEEN"
+icon = ExtResource("13_icon")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="King" type="Button" parent="UI/Title/Center/Box/Pieces"]
+custom_minimum_size = Vector2(68, 46)
+layout_mode = 2
+toggle_mode = true
+text = "KING"
+icon = ExtResource("13_icon")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Desc" type="Label" parent="UI/Title/Center/Box"]
+custom_minimum_size = Vector2(430, 32)
+layout_mode = 2
+text = "KNIGHT"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="UI/Title/Center/Box"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Play" type="Button" parent="UI/Title/Center/Box/Buttons"]
+custom_minimum_size = Vector2(96, 22)
+layout_mode = 2
+text = "PLAY"
+
+[node name="Options" type="Button" parent="UI/Title/Center/Box/Buttons"]
+custom_minimum_size = Vector2(96, 22)
+layout_mode = 2
+text = "OPTIONS"
+
+[node name="Quit" type="Button" parent="UI/Title/Center/Box/Buttons"]
+custom_minimum_size = Vector2(96, 22)
+layout_mode = 2
+text = "QUIT"
+
+[node name="Best" type="Label" parent="UI/Title/Center/Box"]
+modulate = Color(0.6, 0.56, 0.52, 1)
+layout_mode = 2
+text = "BEST RANK 0"
+horizontal_alignment = 1
+
+[node name="Options" type="Control" parent="UI"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("7_theme")
+script = ExtResource("10_options")
+
+[node name="Center" type="CenterContainer" parent="UI/Options"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="UI/Options/Center"]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="UI/Options/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Heading" type="Label" parent="UI/Options/Center/Panel/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.12, 0.09, 1)
+theme_override_font_sizes/font_size = 32
+text = "OPTIONS"
+horizontal_alignment = 1
+
+[node name="Master" type="HBoxContainer" parent="UI/Options/Center/Panel/Box"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="UI/Options/Center/Panel/Box/Master"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "MASTER"
+
+[node name="Slider" type="HSlider" parent="UI/Options/Center/Panel/Box/Master"]
+custom_minimum_size = Vector2(160, 14)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+
+[node name="Sfx" type="HBoxContainer" parent="UI/Options/Center/Panel/Box"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="UI/Options/Center/Panel/Box/Sfx"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "EFFECTS"
+
+[node name="Slider" type="HSlider" parent="UI/Options/Center/Panel/Box/Sfx"]
+custom_minimum_size = Vector2(160, 14)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+
+[node name="Ambience" type="HBoxContainer" parent="UI/Options/Center/Panel/Box"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="UI/Options/Center/Panel/Box/Ambience"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "AMBIENCE"
+
+[node name="Slider" type="HSlider" parent="UI/Options/Center/Panel/Box/Ambience"]
+custom_minimum_size = Vector2(160, 14)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+
+[node name="Music" type="HBoxContainer" parent="UI/Options/Center/Panel/Box"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="UI/Options/Center/Panel/Box/Music"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "MUSIC"
+
+[node name="Slider" type="HSlider" parent="UI/Options/Center/Panel/Box/Music"]
+custom_minimum_size = Vector2(160, 14)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+
+[node name="Fullscreen" type="CheckButton" parent="UI/Options/Center/Panel/Box"]
+layout_mode = 2
+text = "FULLSCREEN"
+
+[node name="Shake" type="CheckButton" parent="UI/Options/Center/Panel/Box"]
+layout_mode = 2
+text = "SCREEN SHAKE"
+
+[node name="Filter" type="CheckButton" parent="UI/Options/Center/Panel/Box"]
+layout_mode = 2
+text = "PS1 DITHER FILTER"
+
+[node name="Back" type="Button" parent="UI/Options/Center/Panel/Box"]
+layout_mode = 2
+text = "BACK"
+
+[node name="Pause" type="Control" parent="UI"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("7_theme")
+script = ExtResource("11_pause")
+
+[node name="Shade" type="ColorRect" parent="UI/Pause"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.5)
+
+[node name="Center" type="CenterContainer" parent="UI/Pause"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="UI/Pause/Center"]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="UI/Pause/Center/Panel"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Heading" type="Label" parent="UI/Pause/Center/Panel/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="UI/Pause/Center/Panel/Box"]
+layout_mode = 2
+text = "RESUME"
+
+[node name="Restart" type="Button" parent="UI/Pause/Center/Panel/Box"]
+layout_mode = 2
+text = "RESTART"
+
+[node name="Title" type="Button" parent="UI/Pause/Center/Panel/Box"]
+layout_mode = 2
+text = "RESIGN"
+
+[node name="GameOver" type="Control" parent="UI"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("7_theme")
+script = ExtResource("12_over")
+
+[node name="Center" type="CenterContainer" parent="UI/GameOver"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="UI/GameOver/Center"]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="UI/GameOver/Center/Panel"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Mate" type="Label" parent="UI/GameOver/Center/Panel/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.13, 0.09, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 48
+text = "CHECKMATE"
+horizontal_alignment = 1
+
+[node name="Cause" type="Label" parent="UI/GameOver/Center/Panel/Box"]
+layout_mode = 2
+text = "TAKEN BY A BLACK ROOK"
+horizontal_alignment = 1
+
+[node name="Line" type="Label" parent="UI/GameOver/Center/Panel/Box"]
+modulate = Color(0.62, 0.58, 0.54, 1)
+layout_mode = 2
+text = "It never even slowed down."
+horizontal_alignment = 1
+
+[node name="Rank" type="Label" parent="UI/GameOver/Center/Panel/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "RANK 0"
+horizontal_alignment = 1
+
+[node name="Best" type="Label" parent="UI/GameOver/Center/Panel/Box"]
+layout_mode = 2
+text = "BEST 0"
+horizontal_alignment = 1
+
+[node name="Earned" type="Label" parent="UI/GameOver/Center/Panel/Box"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.4, 1)
+text = "EARNED"
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="UI/GameOver/Center/Panel/Box"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Again" type="Button" parent="UI/GameOver/Center/Panel/Box/Buttons"]
+custom_minimum_size = Vector2(100, 22)
+layout_mode = 2
+text = "PLAY AGAIN"
+
+[node name="Pieces" type="Button" parent="UI/GameOver/Center/Panel/Box/Buttons"]
+custom_minimum_size = Vector2(100, 22)
+layout_mode = 2
+text = "PIECES"
