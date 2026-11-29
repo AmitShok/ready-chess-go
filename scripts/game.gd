@@ -419,7 +419,9 @@ func _update_fx(delta: float) -> void:
 
 
 func _apply_filter() -> void:
-	(filter.material as ShaderMaterial).set_shader_parameter("enabled", SaveData.psx_filter)
+	var mat := filter.material as ShaderMaterial
+	mat.set_shader_parameter("enabled", SaveData.psx_filter)
+	mat.set_shader_parameter("brightness", SaveData.brightness)
 
 
 # --- Input -------------------------------------------------------------------------

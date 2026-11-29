@@ -19,6 +19,10 @@ var music_volume := 0.5
 var fullscreen := false
 var screen_shake := true
 var psx_filter := true
+## Options > Brightness: a gamma lift on the final picture (1.0 = as designed).
+var brightness := 1.0
+const BRIGHTNESS_MIN := 0.7
+const BRIGHTNESS_MAX := 1.8
 var _applied_fullscreen := false   # the window starts windowed
 
 # Progress
@@ -122,6 +126,7 @@ func save() -> void:
 	cfg.set_value("settings", "fullscreen", fullscreen)
 	cfg.set_value("settings", "screen_shake", screen_shake)
 	cfg.set_value("settings", "psx_filter", psx_filter)
+	cfg.set_value("settings", "brightness", brightness)
 	cfg.set_value("progress", "best", best)
 	cfg.set_value("progress", "best_overall", best_overall)
 	cfg.set_value("progress", "runs", runs)
@@ -141,6 +146,7 @@ func load_data() -> void:
 	fullscreen = cfg.get_value("settings", "fullscreen", fullscreen)
 	screen_shake = cfg.get_value("settings", "screen_shake", screen_shake)
 	psx_filter = cfg.get_value("settings", "psx_filter", psx_filter)
+	brightness = clampf(cfg.get_value("settings", "brightness", brightness), BRIGHTNESS_MIN, BRIGHTNESS_MAX)
 	best = cfg.get_value("progress", "best", {})
 	best_overall = cfg.get_value("progress", "best_overall", 0)
 	runs = cfg.get_value("progress", "runs", 0)

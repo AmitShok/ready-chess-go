@@ -90,6 +90,11 @@ Everything is rendered at **480 x 270** and scaled up with whole-pixel steps, th
 - **Per-vertex lighting** (Gouraud) and nearest-neighbour 32 x 32 pixel textures.
 - **Low colour depth and ordered dithering:** a whole-screen pass crushes colour to a few levels per channel and hides the banding with a 4 x 4 Bayer pattern, like the PS1's dither hardware. It can be switched off in Options.
 - **Gloom:** thick exponential fog, a cold drained grade, a heavy vignette, a dim moon, warm candle and lantern light, and red eyes that shine through the fog.
+- **Brightness:** too dark on your screen? **Options > Brightness** (0.7 to 1.8, default 1.0) lifts the shadows with a gamma curve, so dark pieces and scenery open up while the fog stays black. It's saved with your settings.
+
+| Default brightness | Brightness 1.6 |
+| --- | --- |
+| <img src="docs/screenshots/brightness_default.png" width="420"> | <img src="docs/screenshots/brightness_1_6.png" width="420"> |
 
 ## Sound
 
@@ -97,7 +102,7 @@ All sound is designed in code and baked to WAV by `tools/build_sfx.gd`: wooden p
 
 ## Saves
 
-Settings, best rank per piece, overall best and run count are kept in `user://ready_chess_go.cfg` (on Windows: `%APPDATA%\Godot\app_userdata\Ready Chess Go\`). Debug builds: press **U** on the title screen to unlock every piece.
+Settings (brightness, volumes, fullscreen, screen shake, dither filter), best rank per piece, overall best and run count are kept in `user://ready_chess_go.cfg` (on Windows: `%APPDATA%\Godot\app_userdata\Ready Chess Go\`). Debug builds: press **U** on the title screen to unlock every piece.
 
 ## Project structure
 
@@ -134,7 +139,7 @@ That runs, in order: the Aseprite Lua scripts (`tools/art_*.lua`, each keeps an 
 powershell -File tools/run_tests.ps1
 ```
 
-Two headless suites, each with its own isolated save profile and silent audio: the rules and board generator (34 checks) and full gameplay on the real scene (47 checks). See [docs/VALIDATION.md](docs/VALIDATION.md). Screenshots are re-rendered with:
+Two headless suites, each with its own isolated save profile and silent audio: the rules and board generator (34 checks) and full gameplay on the real scene (52 checks). See [docs/VALIDATION.md](docs/VALIDATION.md). Screenshots are re-rendered with:
 
 ```powershell
 powershell -File tools/godot.ps1 --audio-driver Dummy res://tests/capture.tscn -- --save-profile=capture

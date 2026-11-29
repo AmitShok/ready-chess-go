@@ -13,7 +13,7 @@ Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compat
 - **Aiming:** the knight's default advance is a long forward L, the king's is straight ahead; the arrow-key cursor picks the expected squares; squares are named in chess notation.
 - **Generator:** same seed, same board (400 ranks); first four ranks plain; rank 0 empty; all four lane types appear; never more than 4 obstacles on a rank; every patrol has movers; every abyss has at least two slabs; difficulty runs 0 to 1.
 
-## Gameplay: 47 / 47 passed
+## Gameplay: 52 / 52 passed
 
 `tests/gameplay_test.tscn` instantiates the real `scenes/game.tscn` and steps it at 60 fps on hand-built ranks.
 
@@ -25,6 +25,7 @@ Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compat
 - **The Hand:** the camera creeps after the first move; dawdling raises the danger; the Hand takes you, carries the piece away, and the panel reads REMOVED FROM PLAY.
 - **Promotion:** a pawn landing on gold is promoted; the square is used up; records stay with the chosen piece.
 - **Pause:** pausing freezes the board and the creep; resuming carries on.
+- **Brightness:** starts at 1.0; Options opens on the brightness slider; moving it changes the screen shader at once; it stops at its maximum; it's saved.
 - **Mouse:** clicking a projected square picks that move; clicking empty sky picks nothing.
 - **Records:** a finished run is recorded, rank 25 unlocks the bishop (not the rook), the panel announces it, and it's on disk in the isolated test file.
 
@@ -38,6 +39,7 @@ Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compat
 - The charging black queen was nearly invisible in the fog; she is now bigger and lacquered red-hot.
 - Black pieces were slightly brightened with a cold sheen, and their eyes enlarged.
 - A stale "PROMOTED" toast could carry into the next run; it is now cleared on restart.
+- Brightness (added later): `brightness_default.png` and `brightness_1_6.png` show the same frame. At 1.6 the black pieces and the scenery past the board's edge become readable, while the fog and blacks stay dark.
 
 ## Known limits
 

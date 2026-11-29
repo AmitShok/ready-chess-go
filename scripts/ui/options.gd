@@ -1,10 +1,11 @@
 class_name OptionsMenu
 extends Control
-## Volumes, fullscreen, screen shake and the PS1 dither filter. Changes apply
+## Brightness, volumes, fullscreen, screen shake and the PS1 dither filter. Changes apply
 ## live and are saved when the panel closes.
 
 signal closed
 
+@onready var brightness: HSlider = $Center/Panel/Box/Brightness/Slider
 @onready var master: HSlider = $Center/Panel/Box/Master/Slider
 @onready var sfx: HSlider = $Center/Panel/Box/Sfx/Slider
 @onready var ambience: HSlider = $Center/Panel/Box/Ambience/Slider
@@ -16,6 +17,9 @@ signal closed
 
 
 func _ready() -> void:
+	brightness.min_value = SaveData.BRIGHTNESS_MIN
+	brightness.max_value = SaveData.BRIGHTNESS_MAX
+	brightness.value_changed.connect(func(v: float) -> void: _apply("brightness", v))
 	master.value_changed.connect(func(v: float) -> void: _apply("master_volume", v))
 	sfx.value_changed.connect(func(v: float) -> void:
 		_apply("sfx_volume", v)
@@ -29,6 +33,7 @@ func _ready() -> void:
 
 
 func open() -> void:
+	brightness.set_value_no_signal(SaveData.brightness)
 	master.set_value_no_signal(SaveData.master_volume)
 	sfx.set_value_no_signal(SaveData.sfx_volume)
 	ambience.set_value_no_signal(SaveData.ambience_volume)
@@ -37,7 +42,7 @@ func open() -> void:
 	shake.set_pressed_no_signal(SaveData.screen_shake)
 	filter.set_pressed_no_signal(SaveData.psx_filter)
 	visible = true
-	master.grab_focus()
+	brightness.grab_focus()
 
 
 func close() -> void:

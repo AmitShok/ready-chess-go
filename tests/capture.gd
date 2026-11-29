@@ -95,5 +95,19 @@ func _ready() -> void:
 	game.title.close()
 	game.options.open()
 	await shot("options")
+
+	# The same opening at the default brightness and turned up, for comparison.
+	game.options.close()
+	game.title.close()
+	game._rng.seed = 7
+	game.start_run("knight")
+	game.skip_countdown()
+	run(0.4)
+	await shot("brightness_default")
+	SaveData.brightness = 1.6
+	SaveData.apply_settings()
+	await shot("brightness_1_6")
+	SaveData.brightness = 1.0
+	SaveData.apply_settings()
 	print("capture done")
 	get_tree().quit()

@@ -185,6 +185,24 @@ func _ready() -> void:
 	check("clicking a marked square picks that move", game.pick(screen) == target, "%s -> %d (want %d)" % [screen, game.pick(screen), target])
 	check("clicking empty sky picks nothing", game.pick(Vector2(240, 2)) == -1)
 
+	print("Brightness")
+	var screen_mat := game.filter.material as ShaderMaterial
+	check("brightness starts as designed", is_equal_approx(float(screen_mat.get_shader_parameter("brightness")), 1.0))
+	game.options.open()
+	check("the options open on the brightness slider", game.options.brightness.has_focus())
+	game.options.brightness.value = 1.5
+	check("the slider brightens the picture at once", is_equal_approx(float(screen_mat.get_shader_parameter("brightness")), 1.5) and is_equal_approx(SaveData.brightness, 1.5))
+	game.options.brightness.value = 5.0
+	check("it can't go past its maximum", is_equal_approx(SaveData.brightness, SaveData.BRIGHTNESS_MAX))
+	game.options.brightness.value = 1.5
+	game.options.close()
+	var opts := ConfigFile.new()
+	opts.load(SaveData.path)
+	check("brightness is saved", is_equal_approx(float(opts.get_value("settings", "brightness", 0.0)), 1.5))
+	SaveData.brightness = 1.0
+	SaveData.apply_settings()
+	game.title.close()
+
 	print("Records and unlocks")
 	fresh("knight")
 	game.best_row = 30
