@@ -131,69 +131,6 @@ A hazard rank counts as *crossed* once you've moved past it. Every run counts to
 | <img src="docs/screenshots/look_frost_shadow.png" width="420"> | <img src="docs/screenshots/look_starlight.png" width="420"> |
 | *Frost & Shadow on Frozen Lake in Snowfall* | *Starlight on Gilded in the Void* |
 
-## Customize
-
-**CUSTOMIZE** on the title screen opens a panel with three tabs: **PIECES**, **BOARD** and **SKY**. Every pick shows at once on the board beside the panel. Locked looks can still be previewed; they show the challenge that earns them and how close you are (e.g. *Play 10 runs (4/10)*). The first look in each tab is the original game's and is always yours.
-
-### Piece sets
-
-Each set restyles your piece *and* the black pieces, in one of three carved styles: **classic** (10-sided, lathe-turned), **gothic** (8-sided, tall and slim, a spire on every crown and a thorned collar) or **runestone** (5-sided, squat, like idols chipped from rock).
-
-| Set | Style | Look and effect | Challenge |
-| --- | --- | --- | --- |
-| Ivory & Ebony | Classic | The original | - |
-| Bone & Blood | Classic | Bleached bone against a blood-red army | Play 10 runs |
-| Marble & Rust | Runestone | Marble idols against rusted iron | Cross 30 ranks of the abyss |
-| Jade & Onyx | Gothic | **Effect:** an inner light breathes through the jade | Be promoted 5 times |
-| Gold & Obsidian | Gothic | **Effect:** a band of light sweeps over the gold; the obsidian glints violet | Reach rank 75 |
-| Frost & Shadow | Runestone | **Effect:** icy shimmer and glinting pixels, plus drifting frost | Cross 15 Queen's Lines |
-| Grave & Ghost | Classic | **Effect:** your piece dithers in and out of being (PS1 screen-door transparency), trailing wisps; gravestone soldiers | Be taken by the Hand 5 times |
-| Infernal | Gothic | **Effect:** lava cracks that glow and flow, rising embers | Reach rank 150 |
-| Starlight | Runestone | **Effect:** a starfield fixed to the screen shows through the piece, like a window into space | Reach rank 60 as the knight |
-
-### Boards
-
-| Board | Pattern | Challenge |
-| --- | --- | --- |
-| Crypt Marble | Bone and ebony marble (the original) | - |
-| Ashen Slate | Grey slate flags | Reach rank 20 as the pawn |
-| Overgrown | Slate swallowed by moss | Play 25 runs |
-| Frozen Lake | Fractured ice | Reach rank 50 |
-| Old Walnut | Planks with knots and nail heads | Climb 500 ranks in total |
-| Bloodstone | Red and black marble | Cross 100 patrol ranks |
-| Gilded | Marble veined with gold leaf | Reach rank 50 as the king |
-
-### Skies
-
-Each sky sets the fog, the ambient light, the moonlight and what drifts in the air.
-
-| Sky | Atmosphere | Challenge |
-| --- | --- | --- |
-| The Crypt | Cold blue dark, pale moon (the original) | - |
-| Snowfall | Grey winter light, falling snow | Play 5 runs |
-| Blood Moon | Red moon and fog, embers on the wind | Be struck by the black queen 3 times |
-| Will-o'-Wisps | Green marsh haze, drifting wisps | Fall into the abyss 10 times |
-| Ashfall | Burnt-orange haze, falling ash | Climb 1000 ranks in total |
-| The Void | No fog: the board floats among the stars | Cross 75 ranks of the abyss |
-
-A hazard rank counts as *crossed* once you've moved past it. Every run counts toward the challenges, including runs you restart or resign. The game over panel lists anything a run has just earned.
-
-### Unlock everything / reset progress
-
-**Options** has two buttons, each with a confirmation (NO is selected by default):
-
-- **UNLOCK EVERYTHING:** every piece, set, board and sky becomes yours without the challenges. It stays unlocked between sessions.
-- **RESET PROGRESS:** erases bests, runs, challenge counters and unlocks, and puts the original looks back. Your settings (volumes, brightness, etc.) are kept.
-
-| | |
-| --- | --- |
-| <img src="docs/screenshots/customize_pieces.png" width="420"> | <img src="docs/screenshots/customize_board.png" width="420"> |
-| *Pieces tab: Gold & Obsidian* | *Board tab: Frozen Lake* |
-| <img src="docs/screenshots/look_infernal.png" width="420"> | <img src="docs/screenshots/look_grave_ghost.png" width="420"> |
-| *Infernal on Bloodstone under Ashfall* | *Grave & Ghost on Overgrown with Will-o'-Wisps* |
-| <img src="docs/screenshots/look_frost_shadow.png" width="420"> | <img src="docs/screenshots/look_starlight.png" width="420"> |
-| *Frost & Shadow on Frozen Lake in Snowfall* | *Starlight on Gilded in the Void* |
-
 ## Screenshots
 
 | | |
