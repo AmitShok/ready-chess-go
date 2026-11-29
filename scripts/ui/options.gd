@@ -1,7 +1,7 @@
 class_name OptionsMenu
 extends Control
 ## Brightness, volumes, fullscreen, screen shake and the PS1 dither filter. Changes apply
-## live and are saved when the panel closes.
+## live and are saved immediately.
 
 signal closed
 
@@ -57,6 +57,7 @@ func close() -> void:
 func _apply(key: String, value: Variant) -> void:
 	SaveData.set(key, value)
 	SaveData.apply_settings()
+	SaveData.save()
 
 
 func _unhandled_input(event: InputEvent) -> void:

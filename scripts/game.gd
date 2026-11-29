@@ -110,6 +110,7 @@ func new_world(seed_value: int) -> void:
 
 
 func to_title() -> void:
+	record_abandoned_run()
 	state = State.TITLE
 	game_over.close()
 	pause_menu.close()
@@ -120,8 +121,10 @@ func to_title() -> void:
 
 
 func start_run(kind: String) -> void:
+	record_abandoned_run()
 	piece = kind
 	SaveData.last_piece = kind
+	SaveData.save()
 	title.close()
 	game_over.close()
 	pause_menu.close()
@@ -130,6 +133,20 @@ func start_run(kind: String) -> void:
 	state = State.COUNTDOWN
 	_count_t = 0.0
 	_count_step = -1
+
+
+## A run left early (restart, resign, closing the window) still counts: its
+## best rank is recorded like any other run. A run with no moves made doesn't.
+func record_abandoned_run() -> void:
+	if (state == State.PLAY or state == State.PAUSED) and started:
+		result = SaveData.record_run(piece, best_row)
+		started = false
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		record_abandoned_run()
+		SaveData.save()
 
 
 ## Skips READY... CHESS... GO! (tests).

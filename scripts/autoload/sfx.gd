@@ -11,7 +11,6 @@ var _voices: Array[AudioStreamPlayer] = []
 var _next := 0
 var _ambience: AudioStreamPlayer
 var _music: AudioStreamPlayer
-var muted := false
 
 
 func _ready() -> void:
@@ -48,15 +47,17 @@ func _looper(sound: String, bus: String) -> AudioStreamPlayer:
 
 
 func _apply_volumes() -> void:
-	var master := 0.0 if muted else SaveData.master_volume
+	var master := 0.0 if SaveData.muted else SaveData.master_volume
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(master, 0.0001)))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"), linear_to_db(maxf(SaveData.sfx_volume, 0.0001)))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Ambience"), linear_to_db(maxf(SaveData.ambience_volume, 0.0001)))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(maxf(SaveData.music_volume, 0.0001)))
 
 
+## M during play. Remembered between sessions like every other setting.
 func toggle_mute() -> void:
-	muted = not muted
+	SaveData.muted = not SaveData.muted
+	SaveData.save()
 	_apply_volumes()
 
 

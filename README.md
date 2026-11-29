@@ -102,7 +102,18 @@ All sound is designed in code and baked to WAV by `tools/build_sfx.gd`: wooden p
 
 ## Saves
 
-Settings (brightness, volumes, fullscreen, screen shake, dither filter), best rank per piece, overall best and run count are kept in `user://ready_chess_go.cfg` (on Windows: `%APPDATA%\Godot\app_userdata\Ready Chess Go\`). Debug builds: press **U** on the title screen to unlock every piece.
+Everything is kept in `user://ready_chess_go.cfg` (on Windows: `%APPDATA%\Godot\app_userdata\Ready Chess Go\`).
+
+| Saved | When |
+| --- | --- |
+| **Settings:** brightness, master / effects / ambience / music volume, mute (M), fullscreen, screen shake, PS1 dither filter | The moment you change one |
+| **Progress:** best rank for each piece, overall best (which decides unlocks), runs played, total ranks climbed | When a run ends: checkmate, restart (R), resign, or closing the window mid-run |
+| **Last piece played** | As soon as you start a run, so the title screen picks it next time |
+
+- **Safe writes:** each save goes to a temporary file first, the previous save is kept as `ready_chess_go.cfg.bak`, and only then is the new one swapped in. If the save is ever missing or damaged, the game loads the backup.
+- **Checked on load:** out-of-range or wrong-type values (from a hand-edited or damaged file) are clamped or reset, so a bad file can't break the game.
+- A run in progress isn't resumed after quitting (each run is a fresh, random board), but its best rank is always recorded.
+- Debug builds: press **U** on the title screen to unlock every piece (for testing; not saved).
 
 ## Project structure
 
@@ -118,7 +129,7 @@ scripts/
   ui/         hud, title, options, pause_menu, game_over
   game.gd     the run: states, camera creep, moves, deaths
 shaders/      psx_lit, psx_unlit, psx_glow, psx_decal, psx_screen
-tests/        rules_test, gameplay_test, capture (screenshots)
+tests/        rules_test, gameplay_test, save_test, capture (screenshots)
 tools/        build_art.ps1 + art_*.lua (Aseprite), build_models.gd, build_sfx.gd,
               build_all.ps1, godot.ps1, run_tests.ps1
 ```
@@ -139,7 +150,7 @@ That runs, in order: the Aseprite Lua scripts (`tools/art_*.lua`, each keeps an 
 powershell -File tools/run_tests.ps1
 ```
 
-Two headless suites, each with its own isolated save profile and silent audio: the rules and board generator (34 checks) and full gameplay on the real scene (52 checks). See [docs/VALIDATION.md](docs/VALIDATION.md). Screenshots are re-rendered with:
+Three headless suites, each with its own isolated save profile and silent audio: the rules and board generator (34 checks), full gameplay on the real scene (52 checks), and saving and loading (38 checks). See [docs/VALIDATION.md](docs/VALIDATION.md). Screenshots are re-rendered with:
 
 ```powershell
 powershell -File tools/godot.ps1 --audio-driver Dummy res://tests/capture.tscn -- --save-profile=capture

@@ -21,6 +21,7 @@ var screen_shake := true
 var psx_filter := true
 ## Options > Brightness: a gamma lift on the final picture (1.0 = as designed).
 var brightness := 1.0
+var muted := false          # M during play
 const BRIGHTNESS_MIN := 0.7
 const BRIGHTNESS_MAX := 1.8
 var _applied_fullscreen := false   # the window starts windowed
@@ -116,13 +117,23 @@ func apply_settings() -> void:
 	settings_changed.emit()
 
 
+# --- Saving and loading -------------------------------------------------------------
+#
+# Everything lives in one ConfigFile. Writes are safe: the new save goes to a
+# temporary file first, the previous good save is kept as <path>.bak, and only
+# then does the new file take its place. If the save is ever missing or
+# unreadable, loading falls back to the backup. Every value is checked on
+# load, so a hand-edited or damaged file can't break the game.
+
 func save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("meta", "version", VERSION)
+	cfg.set_value("meta", "saved_at", Time.get_unix_time_from_system())
 	cfg.set_value("settings", "master_volume", master_volume)
 	cfg.set_value("settings", "sfx_volume", sfx_volume)
 	cfg.set_value("settings", "ambience_volume", ambience_volume)
 	cfg.set_value("settings", "music_volume", music_volume)
+	cfg.set_value("settings", "muted", muted)
 	cfg.set_value("settings", "fullscreen", fullscreen)
 	cfg.set_value("settings", "screen_shake", screen_shake)
 	cfg.set_value("settings", "psx_filter", psx_filter)
@@ -132,23 +143,68 @@ func save() -> void:
 	cfg.set_value("progress", "runs", runs)
 	cfg.set_value("progress", "total_ranks", total_ranks)
 	cfg.set_value("progress", "last_piece", last_piece)
-	cfg.save(path)
-
-
-func load_data() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load(path) != OK:
+	var tmp := path + ".tmp"
+	if cfg.save(tmp) != OK:
+		push_warning("could not write the save file")
 		return
-	master_volume = cfg.get_value("settings", "master_volume", master_volume)
-	sfx_volume = cfg.get_value("settings", "sfx_volume", sfx_volume)
-	ambience_volume = cfg.get_value("settings", "ambience_volume", ambience_volume)
-	music_volume = cfg.get_value("settings", "music_volume", music_volume)
-	fullscreen = cfg.get_value("settings", "fullscreen", fullscreen)
-	screen_shake = cfg.get_value("settings", "screen_shake", screen_shake)
-	psx_filter = cfg.get_value("settings", "psx_filter", psx_filter)
-	brightness = clampf(cfg.get_value("settings", "brightness", brightness), BRIGHTNESS_MIN, BRIGHTNESS_MAX)
-	best = cfg.get_value("progress", "best", {})
-	best_overall = cfg.get_value("progress", "best_overall", 0)
-	runs = cfg.get_value("progress", "runs", 0)
-	total_ranks = cfg.get_value("progress", "total_ranks", 0)
-	last_piece = cfg.get_value("progress", "last_piece", "knight")
+	var abs_path := ProjectSettings.globalize_path(path)
+	var abs_bak := ProjectSettings.globalize_path(backup_path())
+	if FileAccess.file_exists(path):
+		if FileAccess.file_exists(backup_path()):
+			DirAccess.remove_absolute(abs_bak)
+		DirAccess.rename_absolute(abs_path, abs_bak)
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), abs_path)
+
+
+func backup_path() -> String:
+	return path + ".bak"
+
+
+## Loads the save, or the backup if the save is missing or damaged.
+## Returns true if either was read.
+func load_data() -> bool:
+	for p in [path, backup_path()]:
+		var cfg := ConfigFile.new()
+		if FileAccess.file_exists(p) and cfg.load(p) == OK and cfg.has_section("meta"):
+			_read(cfg)
+			return true
+	return false
+
+
+func _read(cfg: ConfigFile) -> void:
+	master_volume = _unit(cfg.get_value("settings", "master_volume", master_volume), master_volume)
+	sfx_volume = _unit(cfg.get_value("settings", "sfx_volume", sfx_volume), sfx_volume)
+	ambience_volume = _unit(cfg.get_value("settings", "ambience_volume", ambience_volume), ambience_volume)
+	music_volume = _unit(cfg.get_value("settings", "music_volume", music_volume), music_volume)
+	muted = _flag(cfg.get_value("settings", "muted", muted), muted)
+	fullscreen = _flag(cfg.get_value("settings", "fullscreen", fullscreen), fullscreen)
+	screen_shake = _flag(cfg.get_value("settings", "screen_shake", screen_shake), screen_shake)
+	psx_filter = _flag(cfg.get_value("settings", "psx_filter", psx_filter), psx_filter)
+	var b: Variant = cfg.get_value("settings", "brightness", brightness)
+	brightness = clampf(float(b), BRIGHTNESS_MIN, BRIGHTNESS_MAX) if (b is float or b is int) else 1.0
+	best = {}
+	var saved_best: Variant = cfg.get_value("progress", "best", {})
+	if saved_best is Dictionary:
+		for k in ChessMoves.KINDS:
+			var v: Variant = (saved_best as Dictionary).get(k, 0)
+			if (v is int or v is float) and int(v) > 0:
+				best[k] = int(v)
+	best_overall = _count(cfg.get_value("progress", "best_overall", 0))
+	for k in best:
+		best_overall = maxi(best_overall, int(best[k]))
+	runs = _count(cfg.get_value("progress", "runs", 0))
+	total_ranks = _count(cfg.get_value("progress", "total_ranks", 0))
+	var lp: Variant = cfg.get_value("progress", "last_piece", "knight")
+	last_piece = lp if lp is String and lp in ChessMoves.KINDS else "knight"
+
+
+func _unit(v: Variant, fallback: float) -> float:
+	return clampf(float(v), 0.0, 1.0) if (v is float or v is int) else fallback
+
+
+func _flag(v: Variant, fallback: bool) -> bool:
+	return v if v is bool else fallback
+
+
+func _count(v: Variant) -> int:
+	return maxi(0, int(v)) if (v is int or v is float) else 0

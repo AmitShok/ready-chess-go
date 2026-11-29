@@ -1,6 +1,6 @@
 # Validation: 29 November 2026
 
-Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compatibility renderer on an NVIDIA RTX 5060 Laptop GPU. All suites run with `powershell -File tools/run_tests.ps1`. Every test uses an isolated save profile (`--save-profile=<name>`, writing `user://test_<name>.cfg`) and the Dummy audio driver, so the player's own save is never touched.
+Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compatibility renderer on an NVIDIA RTX 5060 Laptop GPU. All three suites run with `powershell -File tools/run_tests.ps1`. Every test uses an isolated save profile (`--save-profile=<name>`, writing `user://test_<name>.cfg`) and the Dummy audio driver, so the player's own save is never touched.
 
 ## Rules and board generator: 34 / 34 passed
 
@@ -28,6 +28,15 @@ Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compat
 - **Brightness:** starts at 1.0; Options opens on the brightness slider; moving it changes the screen shader at once; it stops at its maximum; it's saved.
 - **Mouse:** clicking a projected square picks that move; clicking empty sky picks nothing.
 - **Records:** a finished run is recorded, rank 25 unlocks the bishop (not the rook), the panel announces it, and it's on disk in the isolated test file.
+
+## Saving and loading: 38 / 38 passed
+
+`tests/save_test.tscn` saves, then reads the file back with a second, separate SaveData (what the next launch would see).
+
+- **Round trip:** all 9 settings (brightness, four volumes, mute, fullscreen, screen shake, dither filter) and all 5 progress values (best per piece, overall best, runs, total ranks, last piece) come back exactly; unlocks follow from the loaded best.
+- **Safe writes:** no temporary file is left behind; the previous save is kept as a backup; a damaged save and a missing save both fall back to the backup; with nothing at all, the game starts fresh.
+- **Bad values:** volumes and brightness are clamped, wrong types keep their defaults, unknown pieces and negative bests are dropped, the overall best is never below a piece's best, counters can't go negative, an unknown last piece falls back to the knight.
+- **From the game:** an options change is saved at once (no need to press BACK); toggles too; mute is remembered; the chosen piece is saved as the run starts; restarting, resigning and closing the window mid-run all record the run's best rank; a run with no moves isn't counted; a checkmate is recorded once, not again when you play on.
 
 ## Rendered review
 

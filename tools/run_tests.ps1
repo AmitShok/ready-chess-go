@@ -12,5 +12,6 @@ function Run($label, [string[]]$argv) {
 }
 Run 'Rules and board generator' @('--headless', '--audio-driver', 'Dummy', '--quit-after', '600', 'res://tests/rules_test.tscn', '--', '--save-profile=rules')
 Run 'Gameplay' @('--headless', '--audio-driver', 'Dummy', '--quit-after', '600', 'res://tests/gameplay_test.tscn', '--', '--save-profile=gameplay')
+Run 'Saving and loading' @('--headless', '--audio-driver', 'Dummy', '--quit-after', '600', 'res://tests/save_test.tscn', '--', '--save-profile=save')
 if ($failed -gt 0) { Write-Output "$failed suite(s) FAILED"; exit 1 }
 Write-Output 'All suites passed.'
