@@ -255,9 +255,15 @@ func record_abandoned_run() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		record_abandoned_run()
-		SaveData.save()
+	match what:
+		NOTIFICATION_WM_CLOSE_REQUEST:
+			record_abandoned_run()
+			SaveData.save()
+		NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED:
+			# Another tab or app, or the phone was locked: stop the clock (the
+			# camera creep would otherwise feed you to the Hand) and save.
+			pause()
+			SaveData.save()
 
 
 ## Skips READY... CHESS... GO! (tests).

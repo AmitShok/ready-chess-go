@@ -109,6 +109,22 @@ func _ready() -> void:
 	await shot("brightness_1_6")
 	SaveData.brightness = 1.0
 	SaveData.apply_settings()
+	# A HUD-free scene for the itch.io cover (tools/make_cover.ps1 adds the logo).
+	game._rng.seed = 7
+	game.start_run("knight")
+	game.skip_countdown()
+	var cb: Board = game.board
+	cb.set_lane(1, {"type": "rank", "obstacles": [{"col": 1, "kind": "candles", "var": 0, "rot": 0.4, "h": 1.0}, {"col": 7, "kind": "column", "var": 0, "rot": 0.0, "h": 0.8}], "promo": -1, "deco": []})
+	cb.set_lane(2, {"type": "patrol", "dir": 1, "speed": 0.0, "movers": [{"x": 2.0, "kind": "rook"}, {"x": 6.0, "kind": "rook"}], "deco": []})
+	cb.set_lane(3, {"type": "patrol", "dir": -1, "speed": 0.0, "movers": [{"x": 3.0, "kind": "pawn"}, {"x": 4.05, "kind": "pawn"}, {"x": 5.1, "kind": "pawn"}], "deco": []})
+	cb.set_lane(4, {"type": "rank", "obstacles": [{"col": 2, "kind": "fallen", "var": 4, "rot": 0.7, "h": 1.0}], "promo": 6, "deco": []})
+	run(0.3)
+	game.hud.visible = false
+	game.markers.visible = false
+	await shot("cover_scene")
+	game.hud.visible = true
+	game.markers.visible = true
+
 	# Customization: the screen, then whole looks in play.
 	SaveData.unlock_all = true
 	game.to_title()

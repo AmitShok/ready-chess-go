@@ -113,6 +113,41 @@ func _ready() -> void:
 	check("with no save at all, the game starts fresh", r.runs == 0 and r.best.is_empty() and same(r.brightness, 1.0) and r.last_piece == "knight")
 	r.free()
 
+	print("Browser copy (web builds)")
+	SaveData.fake_web_store = true
+	SaveData.runs = 21
+	SaveData.save()
+	wipe()
+	r = reader()
+	r.fake_web_store = true
+	r.load_data()
+	check("with the save file and backup gone, the browser copy brings progress back", r.runs == 21, str(r.runs))
+	r.free()
+	SaveData.runs = 22
+	SaveData.save()
+	var older := ConfigFile.new()
+	older.load(SaveData.path)
+	older.set_value("meta", "saved_at", 1.0)
+	older.set_value("progress", "runs", 5)
+	older.save(SaveData.path)
+	r = reader()
+	r.fake_web_store = true
+	r.load_data()
+	check("a newer browser copy beats an older save file", r.runs == 22, str(r.runs))
+	r.free()
+	var newer := ConfigFile.new()
+	newer.load(SaveData.path)
+	newer.set_value("meta", "saved_at", Time.get_unix_time_from_system() + 100.0)
+	newer.set_value("progress", "runs", 30)
+	newer.save(SaveData.path)
+	r = reader()
+	r.fake_web_store = true
+	r.load_data()
+	check("and a newer save file beats an older browser copy", r.runs == 30, str(r.runs))
+	r.free()
+	SaveData.fake_web_store = false
+	wipe()
+
 	print("Bad values are cleaned on load")
 	var bad := ConfigFile.new()
 	bad.set_value("meta", "version", 1)

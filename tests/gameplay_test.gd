@@ -174,6 +174,11 @@ func _ready() -> void:
 	run(0.2)
 	check("resuming carries on", game.state == game.State.PLAY and game.scroll > s)
 
+	print("Leaving the game")
+	game.propagate_notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check("switching to another tab or app pauses the run", game.state == game.State.PAUSED)
+	game.resume()
+
 	print("Mouse")
 	fresh("king")
 	run(0.05)

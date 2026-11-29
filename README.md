@@ -11,7 +11,7 @@ You are one chess piece, and you may only ever move the way that piece moves.
 
 ![Godot 4.7](https://img.shields.io/badge/Godot-4.7-478CBF?logo=godotengine&logoColor=white)
 ![GDScript](https://img.shields.io/badge/GDScript-typed-355570)
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20mobile-0078D6)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20web%20%7C%20mobile-0078D6)
 ![Status](https://img.shields.io/badge/status-in%20development-f2c440)
 
 <img src="docs/screenshots/play_start.png" alt="The first ranks of the board" width="860">
@@ -38,6 +38,16 @@ A bell rings: *READY... CHESS... GO!* You are a single ivory piece at the bottom
 | **Touchscreen** | Tap a marked square to move there; the **II** button (top right) pauses |
 
 Every legal square is outlined. A **red** outline over the abyss means there's no slab there *right now*: you can still jump, and you'd better time it.
+
+## Play in the browser (itch.io)
+
+One web build plays on computers, phones and tablets. Build it and get the itch.io upload with:
+
+```powershell
+powershell -File tools/export_web.ps1
+```
+
+That makes `builds/ReadyChessGo-Web.zip`, which you upload to itch.io as an HTML game. The full upload settings (mobile friendly, orientation, cover image) are in [docs/EXPORTING.md](docs/EXPORTING.md), and the cover is `docs/itch/cover.png`. The game is English only and always lays out left to right, even on phones and browsers set to Hebrew or Arabic. In the browser, progress saves to both IndexedDB and localStorage, and the game pauses when you switch tabs or apps.
 
 ## Phones and tablets
 
@@ -221,7 +231,9 @@ scripts/
 shaders/      psx_lit, psx_unlit, psx_glow, psx_decal, psx_screen, psx_piece (set effects)
 tests/        rules_test, gameplay_test, save_test, customize_test, view_test (phones, tablets,
               orientation, touch), capture (screenshots, desktop and phone)
+web/          shell.html (the web page around the game)
 tools/        build_art.ps1 + art_*.lua (Aseprite; art_themes.lua makes the boards), build_models.gd, build_sfx.gd,
+              export_web.ps1 (itch.io zip), serve_web.js (local web server), make_cover.ps1,
               build_all.ps1, godot.ps1, run_tests.ps1
 ```
 
@@ -241,7 +253,7 @@ That runs, in order: the Aseprite Lua scripts (`tools/art_*.lua`, each keeps an 
 powershell -File tools/run_tests.ps1
 ```
 
-Five headless suites, each with its own isolated save profile and silent audio: the rules and board generator (34 checks), full gameplay on the real scene (52 checks), saving and loading (47 checks), customization and challenges (54 checks), and phones, tablets and touch (96 checks). See [docs/VALIDATION.md](docs/VALIDATION.md). Screenshots are re-rendered with:
+Five headless suites, each with its own isolated save profile and silent audio: the rules and board generator (34 checks), full gameplay on the real scene (52 checks), saving and loading (47 checks), customization and challenges (54 checks), and phones, tablets, touch and Hebrew phones (102 checks). A suite fails on any failed check, any script error, or if it never reports a result. See [docs/VALIDATION.md](docs/VALIDATION.md). Screenshots are re-rendered with:
 
 ```powershell
 powershell -File tools/godot.ps1 --audio-driver Dummy res://tests/capture.tscn -- --save-profile=capture
@@ -253,4 +265,4 @@ powershell -File tools/godot.ps1 --audio-driver Dummy res://tests/capture.tscn -
 - Font: m6x11 by Daniel Linssen ([managore.itch.io/m6x11](https://managore.itch.io/m6x11)), free with attribution
 - Built with [Godot Engine 4.7](https://godotengine.org)
 
-> **Note:** phone and tablet play is verified with simulated screens and real touch events in the test suite. No Android or web export preset is set up yet, and the game hasn't been run on a physical device.
+> **Note:** phone and tablet play is verified with simulated screens and real touch events in the test suite, and the real web build was played in a browser at desktop and phone sizes. It hasn't been run on a physical phone or in Safari yet.

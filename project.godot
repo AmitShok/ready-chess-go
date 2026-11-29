@@ -48,6 +48,10 @@ texture={
 "mipmaps/generate": false
 }
 
+[internationalization]
+
+rendering/root_node_layout_direction=1
+
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0

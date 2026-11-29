@@ -13,7 +13,7 @@ Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compat
 - **Aiming:** the knight's default advance is a long forward L, the king's is straight ahead; the arrow-key cursor picks the expected squares; squares are named in chess notation.
 - **Generator:** same seed, same board (400 ranks); first four ranks plain; rank 0 empty; all four lane types appear; never more than 4 obstacles on a rank; every patrol has movers; every abyss has at least two slabs; difficulty runs 0 to 1.
 
-## Gameplay: 52 / 52 passed
+## Gameplay: 53 / 53 passed
 
 `tests/gameplay_test.tscn` instantiates the real `scenes/game.tscn` and steps it at 60 fps on hand-built ranks.
 
@@ -24,17 +24,18 @@ Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compat
 - **Queen's Line:** a CHECK! warning comes before the queen takes you; crossing after she has passed is safe.
 - **The Hand:** the camera creeps after the first move; dawdling raises the danger; the Hand takes you, carries the piece away, and the panel reads REMOVED FROM PLAY.
 - **Promotion:** a pawn landing on gold is promoted; the square is used up; records stay with the chosen piece.
-- **Pause:** pausing freezes the board and the creep; resuming carries on.
+- **Pause:** pausing freezes the board and the creep; resuming carries on; switching to another tab or app pauses the run.
 - **Brightness:** starts at 1.0; Options opens on the brightness slider; moving it changes the screen shader at once; it stops at its maximum; it's saved.
 - **Mouse:** clicking a projected square picks that move; clicking empty sky picks nothing.
 - **Records:** a finished run is recorded, rank 25 unlocks the bishop (not the rook), the panel announces it, and it's on disk in the isolated test file.
 
-## Saving and loading: 47 / 47 passed
+## Saving and loading: 50 / 50 passed
 
 `tests/save_test.tscn` saves, then reads the file back with a second, separate SaveData (what the next launch would see).
 
 - **Round trip:** all 9 settings (brightness, four volumes, mute, fullscreen, screen shake, dither filter) and all 10 progress values (best per piece, overall best, runs, total ranks, last piece, UNLOCK EVERYTHING, challenge counters, piece set, board, sky) come back exactly; unlocks follow from the loaded progress, judged on the file's own data.
 - **Safe writes:** no temporary file is left behind; the previous save is kept as a backup; a damaged save and a missing save both fall back to the backup; with nothing at all, the game starts fresh.
+- **Browser copy (web):** with the save file and backup gone, the localStorage copy brings progress back; a newer browser copy beats an older file, and a newer file beats an older browser copy.
 - **Bad values:** volumes and brightness are clamped, wrong types keep their defaults, unknown pieces and negative bests are dropped, the overall best is never below a piece's best, counters can't go negative, an unknown last piece falls back to the knight; bad challenge counters are dropped; an unknown look, or one the file hasn't earned, falls back to the default.
 - **From the game:** an options change is saved at once (no need to press BACK); toggles too; mute is remembered; the chosen piece is saved as the run starts; restarting, resigning and closing the window mid-run all record the run's best rank; a run with no moves isn't counted; a checkmate is recorded once, not again when you play on.
 
@@ -50,7 +51,7 @@ Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compat
 - **Options:** both buttons ask first with NO focused; NO changes nothing; YES unlocks (button becomes ALL UNLOCKED, title shows every piece) or resets (locks return, default looks back on the board).
 - **In play:** crossing a patrol, an abyss and a Queen's Line counts each, a promotion counts, and how a run ends counts.
 
-## Phones, tablets and touch: 96 / 96 passed
+## Phones, tablets and touch: 102 / 102 passed
 
 `tests/view_test.tscn` resizes the window to real device shapes (headless Godot supports this) and drives the real scene.
 
@@ -63,7 +64,16 @@ Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compat
   - the title, options, customize and checkmate panels fit on screen, a picked look is scrolled into view, and your piece stays visible beside the Customize panel
 - **Touch:** real screen-touch events (turned into clicks by Godot, as on a phone): the pause button shows; tapping a marked square moves there; a slightly-off tap still counts; a tap far from any marked square does nothing; the on-screen pause button pauses and a tapped RESUME carries on.
 - **Scrolling by touch (Customize list, portrait phone):** the list is long enough to scroll and its bar is thumb-wide; dragging up from a button scrolls with the finger without picking that look, and the drag ends on lift; dragging down scrolls back; a flick keeps gliding, slows to a stop and never passes the end; a drag starting outside the list does nothing; a plain tap still picks; a real mouse drag scrolls too; keyboard focus on the last look scrolls it into view.
+- **A phone set to Hebrew:** the game starts in English; with the locale switched to Hebrew the layout stays left to right, piece buttons keep their order, the score stays top-left, option names stay left of their sliders, and labels read left to right.
 - **Rotating mid-run:** turning the phone sideways switches camera without disturbing the run, tapping still works, and turning it back returns to portrait.
+
+## Web build
+
+`tools/export_web.ps1` exports the Web preset and packs `builds/ReadyChessGo-Web.zip` (about 11 MB). The real build was served locally and played in the desktop app's browser pane:
+
+- **Desktop size:** the start page and PLAY; the title screen (QUIT correctly hidden on the web); a run; clicking a marked square moves the knight; no console errors.
+- **Phone size (375 x 812, touch emulated):** the start page fits; the title uses the portrait layout; the game detects touch (the pause button and the tap hint); the portrait camera; tapping a square moves; the pause button pauses; no console errors; the save is in `localStorage`.
+- Not checked: a physical phone, Safari, or the itch.io page itself.
 
 ## Rendered review
 
@@ -84,4 +94,4 @@ Phones (added later): portrait and landscape phone screenshots (`portrait_*.png`
 ## Known limits
 
 - Leaked-object warnings at exit in headless runs come from shared meshes and materials cached for the whole session (`Kit`). They are harmless.
-- Not yet checked: a web or mobile export on a physical device (no export preset exists yet), and gamepad input on real hardware (bindings are in `SaveData._setup_input`).
+- Not yet checked: the web build on a physical phone or in Safari, and gamepad input on real hardware (bindings are in `SaveData._setup_input`).

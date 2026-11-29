@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#09090e">
+<!-- English only, left to right: keep Chrome from translating or mirroring the
+     page on phones set to Hebrew or Arabic. -->
+<meta name="google" content="notranslate">
+<title>$GODOT_PROJECT_NAME</title>
+<!--
+  Ready Chess Go web page (the export preset's custom HTML shell).
+  Built like the author's Vertical Billiard and Sugar Rush pages, which run
+  correctly on iPhones: the canvas fills the page from the start, and Godot
+  only starts after the player taps Play (the stock Godot page starts at once
+  with a 300 x 150 canvas, and iPhones drew games wrong that way).
+  Unlike those games, this one plays upright or sideways, so there is no
+  "turn your phone" screen; the game rearranges itself when the phone turns.
+-->
+<style>
+html,body{direction:ltr;unicode-bidi:isolate;margin:0;padding:0;width:100%;height:100%;background:#09090e;color:#d6ccb2;font:18px "Courier New",monospace;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#canvas{display:block;touch-action:none;outline:none;width:100%;height:100%}
+.overlay{position:fixed;inset:0;z-index:5;background:radial-gradient(ellipse at center,#16121a 0%,#09090e 70%);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
+.box{max-width:520px}
+h1{margin:0 0 6px;font-size:clamp(30px,8vw,56px);letter-spacing:3px;color:#dcd2b8;text-shadow:3px 3px 0 #3a0d0b}
+h1 span{color:#b3261c;text-shadow:3px 3px 0 #000}
+h2{color:#b3261c;margin:0 0 8px}
+p{color:#a79d8c;margin:8px 0}
+button{font:inherit;font-weight:bold;letter-spacing:2px;min-height:48px;min-width:180px;padding:10px 22px;margin:8px;color:#e8dfc8;background:#2a0907;border:2px solid #c9a050;border-radius:3px;cursor:pointer;touch-action:manipulation}
+button:hover,button:focus-visible{background:#4a0e0b;outline:none}
+button:disabled{opacity:.5}
+progress{width:100%;accent-color:#b3261c}
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="Ready Chess Go game"></canvas>
+<div id="start" class="overlay">
+ <div class="box">
+  <h1>READY <span>CHESS</span> GO</h1>
+  <p>The board never ends. Move as your piece moves.</p>
+  <button id="play">PLAY</button>
+  <button id="fullscreen">PLAY FULL SCREEN</button>
+  <p id="status" role="status">Plays with mouse, keyboard or touch, upright or sideways. Your progress saves in this browser.</p>
+  <progress id="progress" hidden></progress>
+ </div>
+</div>
+<div id="failure" class="overlay" style="display:none;z-index:10">
+ <div class="box">
+  <h2>CHECKMATE (the bad kind)</h2>
+  <p id="failure-message" role="alert"></p>
+  <p>Your progress is saved. Reload to try again.</p>
+  <button id="reload">RELOAD</button>
+  <button id="dismiss-error">DISMISS</button>
+ </div>
+</div>
+<noscript>Enable JavaScript to play Ready Chess Go.</noscript>
+<pre id="gldebug" style="display:none;position:fixed;left:0;top:0;right:0;max-height:60%;overflow:auto;margin:0;padding:6px;z-index:20;background:rgba(0,0,0,0.85);color:#9ff0b4;font:11px/1.3 monospace;white-space:pre-wrap"></pre>
+<script>
+// Graphics report for phones without a developer console: add ?gldebug to the
+// address (or tap the title three times). Records every WebGL error with the
+// call that raised it, shader compile/link failures, and the GPU's limits.
+function enableGlDebug() {
+	if (window.__glDebugOn) return;
+	window.__glDebugOn = true;
+	const out = document.getElementById('gldebug');
+	out.style.display = 'block';
+	const lines = [];
+	const counts = {};
+	let calls = 0;
+	const show = () => { out.textContent = lines.join('\n') + '\n-- calls checked: ' + calls + '  errors by call: ' + JSON.stringify(counts); };
+	setInterval(show, 1000);
+	const log = (s) => { lines.push(s); show(); };
+	const names = { 1280: 'INVALID_ENUM', 1281: 'INVALID_VALUE', 1282: 'INVALID_OPERATION', 1285: 'OUT_OF_MEMORY', 1286: 'INVALID_FRAMEBUFFER_OP', 37442: 'CONTEXT_LOST' };
+	const orig = HTMLCanvasElement.prototype.getContext;
+	HTMLCanvasElement.prototype.getContext = function (type, attrs) {
+		const gl = orig.call(this, type, attrs);
+		if (!gl || gl.__wrapped || !/webgl/.test(type)) return gl;
+		gl.__wrapped = true;
+		lines.length = 0;
+		try {
+			const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+			log('context ' + type + '  ' + gl.getParameter(gl.VERSION) + '  ' + gl.getParameter(gl.SHADING_LANGUAGE_VERSION));
+			log('gpu ' + (dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) + ' / ' + gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)));
+			log('limits  texture ' + gl.getParameter(gl.MAX_TEXTURE_SIZE) + '  vertex uniform vectors ' + gl.getParameter(gl.MAX_VERTEX_UNIFORM_VECTORS) + '  varyings ' + gl.getParameter(gl.MAX_VARYING_VECTORS));
+			log('drawing buffer ' + gl.drawingBufferWidth + ' x ' + gl.drawingBufferHeight);
+		} catch (e) { log('info failed: ' + e.message); }
+		const proto = Object.getPrototypeOf(gl);
+		for (const name of Object.getOwnPropertyNames(proto)) {
+			if (name === 'getError' || name === 'getContextAttributes' || name === 'isContextLost') continue;
+			const d = Object.getOwnPropertyDescriptor(proto, name);
+			if (!d || typeof d.value !== 'function') continue;
+			const fn = d.value;
+			gl[name] = function () {
+				const r = fn.apply(gl, arguments);
+				if (calls < 400000) {
+					calls++;
+					const e = gl.getError();
+					if (e) {
+						counts[name] = (counts[name] || 0) + 1;
+						if (counts[name] <= 3) log('GL ERROR ' + (names[e] || e) + ' in ' + name);
+					}
+					if (name === 'compileShader' && !gl.getShaderParameter(arguments[0], gl.COMPILE_STATUS)) log('SHADER COMPILE FAILED: ' + (gl.getShaderInfoLog(arguments[0]) || '').slice(0, 400));
+					if (name === 'linkProgram' && !gl.getProgramParameter(arguments[0], gl.LINK_STATUS)) log('PROGRAM LINK FAILED: ' + (gl.getProgramInfoLog(arguments[0]) || '').slice(0, 400));
+				}
+				return r;
+			};
+		}
+		return gl;
+	};
+	window.addEventListener('error', (ev) => log('page error: ' + ev.message));
+}
+if (/gldebug/.test(location.search)) enableGlDebug();
+</script>
+<script src="$GODOT_URL"></script>
+<script>
+const config = $GODOT_CONFIG;
+function showGameError(message) {
+	document.getElementById('failure-message').textContent = String(message);
+	document.getElementById('failure').style.display = 'flex';
+}
+// Keep runtime failures visible on phones, where the developer console is hidden.
+config.onPrintError = (...args) => {
+	const message = args.join(' ');
+	console.error(message);
+	if (/SCRIPT ERROR:/.test(message)) showGameError(message);
+};
+config.onExit = (code) => { if (code !== 0) showGameError('The game stopped (code ' + code + ').'); };
+const engine = new Engine(config);
+const status = document.getElementById('status');
+const progress = document.getElementById('progress');
+let started = false;
+document.getElementById('reload').onclick = () => location.reload();
+document.getElementById('dismiss-error').onclick = () => { document.getElementById('failure').style.display = 'none'; };
+document.getElementById('canvas').addEventListener('webglcontextlost', () => showGameError('The browser lost its graphics connection. Close other tabs and reload.'));
+window.addEventListener('unhandledrejection', (event) => showGameError((event.reason && event.reason.message) || event.reason || 'The game could not finish loading.'));
+let headingTaps = [];
+document.querySelector('#start h1').addEventListener('click', () => {
+	const now = Date.now();
+	headingTaps = headingTaps.filter((t) => now - t < 1500);
+	headingTaps.push(now);
+	if (headingTaps.length >= 3) { enableGlDebug(); status.textContent = 'Graphics report on. Now tap PLAY.'; }
+});
+async function start(fullscreen) {
+	if (started) return;
+	if (fullscreen && document.documentElement.requestFullscreen) {
+		// No orientation lock: the game plays upright or sideways.
+		try { await document.documentElement.requestFullscreen(); } catch (error) { /* iPhones: keep playing in the page */ }
+	}
+	const missing = Engine.getMissingFeatures({ threads: false });
+	if (missing.length) { status.textContent = 'This browser cannot run the game: ' + missing.join(', '); return; }
+	started = true;
+	document.getElementById('play').disabled = true;
+	document.getElementById('fullscreen').disabled = true;
+	progress.hidden = false;
+	status.textContent = 'Setting up the board...';
+	try {
+		await engine.startGame({ onProgress: (current, total) => { progress.max = total || 1; progress.value = current; } });
+		document.getElementById('start').remove();
+		document.getElementById('canvas').focus();
+	} catch (error) {
+		status.textContent = 'Could not load the game. Reload to retry. ' + error.message;
+		console.error(error);
+	}
+}
+document.getElementById('play').onclick = () => start(false);
+document.getElementById('fullscreen').onclick = () => start(true);
+</script>
+</body>
+</html>

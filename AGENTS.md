@@ -10,6 +10,9 @@
 - Any new setting or progress value must be added to `SaveData.save()` and `_read()` (with validation) and to `tests/save_test.gd`.
 - New piece sets, boards and skies go in `scripts/core/cosmetics.gd` (with a challenge, unless it's a default); board textures come from `tools/art_themes.lua`. Keep the original look as the first entry of each category. `tests/customize_test.gd` checks every asset the catalog names exists.
 
+- Web release: `tools/export_web.ps1` builds `builds/ReadyChessGo-Web.zip` for itch.io (guide in `docs/EXPORTING.md`). Keep the build single-threaded. Test it with `node tools/serve_web.js` in a browser at desktop and phone sizes.
+- The game is English only and must always lay out left to right (`SaveData.force_english_layout()`, `internationalization/rendering/root_node_layout_direction`, and the `dir="ltr" translate="no"` page in `web/shell.html`). The owner's phone runs Chrome in Hebrew.
+
 ## Art and audio
 
 - Art direction: PS1 gloom. 480 x 270 viewport, vertex snapping, affine textures, per-vertex light, dithered low colour, heavy fog. Keep new materials on the `psx_*` shaders.

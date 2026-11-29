@@ -46,12 +46,21 @@ var background := "crypt"
 
 
 func _ready() -> void:
+	force_english_layout()
 	for arg in OS.get_cmdline_user_args() + OS.get_cmdline_args():
 		if arg.begins_with("--save-profile="):
 			path = "user://test_%s.cfg" % arg.get_slice("=", 1)
 	_setup_input()
 	load_data()
 	apply_settings()
+
+
+## The game is in English only. A phone or browser set to Hebrew (or Arabic)
+## would otherwise make Godot mirror every menu right-to-left and reorder
+## punctuation in the text. Lock the language and the layout direction.
+func force_english_layout() -> void:
+	TranslationServer.set_locale("en")
+	get_tree().root.set_layout_direction(Window.LAYOUT_DIRECTION_LTR)
 
 
 func _setup_input() -> void:
@@ -222,21 +231,72 @@ func save() -> void:
 			DirAccess.remove_absolute(abs_bak)
 		DirAccess.rename_absolute(abs_path, abs_bak)
 	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), abs_path)
+	_mirror_set(cfg.encode_to_text())
 
 
 func backup_path() -> String:
 	return path + ".bak"
 
 
-## Loads the save, or the backup if the save is missing or damaged.
-## Returns true if either was read.
+## Loads the save, or the backup if the save is missing or damaged. In a
+## browser, the localStorage copy is also considered and the newer one wins.
+## Returns true if anything was read.
 func load_data() -> bool:
+	var found: ConfigFile = null
 	for p in [path, backup_path()]:
 		var cfg := ConfigFile.new()
 		if FileAccess.file_exists(p) and cfg.load(p) == OK and cfg.has_section("meta"):
-			_read(cfg)
-			return true
-	return false
+			found = cfg
+			break
+	var text := _mirror_get()
+	if text != "":
+		var m := ConfigFile.new()
+		if m.parse(text) == OK and m.has_section("meta"):
+			if found == null or saved_at(m) > saved_at(found):
+				found = m
+	if found == null:
+		return false
+	_read(found)
+	return true
+
+
+static func saved_at(cfg: ConfigFile) -> float:
+	var v: Variant = cfg.get_value("meta", "saved_at", 0.0)
+	return float(v) if (v is float or v is int) else 0.0
+
+
+# --- Browser copy -------------------------------------------------------------------
+#
+# On the web, user:// is an in-memory folder that Godot copies to the browser's
+# IndexedDB a moment later, in the background. Closing the tab first, or a
+# browser that won't give an embedded game IndexedDB (iPhones on itch.io), would
+# lose progress. So every save is also written straight into localStorage,
+# which is immediate, and load_data() takes whichever copy is newer.
+# (The same fix Vertical Billiard needed.)
+
+## Tests: stand in for the browser's localStorage outside a web build.
+var fake_web_store := false
+static var _fake_store := {}
+
+
+func _mirror_key() -> String:
+	return "ready_chess_go:" + path
+
+
+func _mirror_get() -> String:
+	if OS.has_feature("web"):
+		var v: Variant = JavaScriptBridge.eval("(function(){try{return localStorage.getItem(%s)||''}catch(e){return ''}})()" % JSON.stringify(_mirror_key()))
+		return v if v is String else ""
+	if fake_web_store:
+		return _fake_store.get(_mirror_key(), "")
+	return ""
+
+
+func _mirror_set(text: String) -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("try{localStorage.setItem(%s,%s)}catch(e){}" % [JSON.stringify(_mirror_key()), JSON.stringify(text)])
+	elif fake_web_store:
+		_fake_store[_mirror_key()] = text
 
 
 func _read(cfg: ConfigFile) -> void:

@@ -279,6 +279,31 @@ func _ready() -> void:
 	game.best_row = 2
 	run(0.1)
 
+	print("A phone set to Hebrew")
+	check("the game starts in English", TranslationServer.get_locale().begins_with("en"), TranslationServer.get_locale())
+	TranslationServer.set_locale("he")
+	game.to_title()
+	await frames()
+	check("the layout stays left to right", get_tree().root.get_layout_direction() == Window.LAYOUT_DIRECTION_LTR and not game.title.is_layout_rtl() and not game.hud.is_layout_rtl())
+	var pieces: GridContainer = game.title.pieces_box
+	check("the piece buttons keep their order (pawn on the left)", (pieces.get_child(0) as Control).get_global_rect().position.x < (pieces.get_child(1) as Control).get_global_rect().position.x)
+	check("the score stays in the top-left corner", game.hud.score.get_global_rect().position.x < 40)
+	game.title.close()
+	game.options.open()
+	await frames()
+	var row: Control = game.options.get_node("Center/Panel/Box/Cols/Left/Brightness")
+	check("option names stay left of their sliders", (row.get_child(0) as Control).get_global_rect().position.x < (row.get_child(1) as Control).get_global_rect().position.x)
+	check("labels read left to right", not game.options.question.is_layout_rtl())
+	game.options.close()
+	TranslationServer.set_locale("en")
+	game.start_run("king")
+	game.skip_countdown()
+	for r in range(1, 5):
+		game.board.set_lane(r, PLAIN)
+	game.player.place(5.0, 2)
+	game.best_row = 2
+	run(0.1)
+
 	print("Rotating mid-run")
 	await set_device(Vector2i(1170, 540))
 	check("turning the phone sideways switches to the landscape camera", game.view == game.LANDSCAPE)
