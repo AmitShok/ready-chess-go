@@ -27,8 +27,8 @@ func show_result(cause_title: String, cause_line: String, reached: int, best_ran
 	best.text = "NEW BEST!" if new_best and reached > 0 else "BEST %d" % best_rank
 	best.modulate = Color(1.0, 0.8, 0.4) if new_best and reached > 0 else Color.WHITE
 	var names: Array[String] = []
-	for k in unlocked:
-		names.append(ChessMoves.NAMES[k])
+	for n in unlocked:
+		names.append(str(n))
 	earned.text = ("EARNED: " + ", ".join(names)) if not names.is_empty() else ""
 	earned.visible = not names.is_empty()
 	visible = true

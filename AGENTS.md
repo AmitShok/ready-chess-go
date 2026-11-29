@@ -8,6 +8,7 @@
 - Keep `README.md` (pieces, lanes, controls, saves, structure) and `docs/VALIDATION.md` current in the same change.
 - Commit each finished, tested change with a descriptive message and push it to https://github.com/AmitShok/ready-chess-go.git (branch `main`, remote `origin`). Never force-push.
 - Any new setting or progress value must be added to `SaveData.save()` and `_read()` (with validation) and to `tests/save_test.gd`.
+- New piece sets, boards and skies go in `scripts/core/cosmetics.gd` (with a challenge, unless it's a default); board textures come from `tools/art_themes.lua`. Keep the original look as the first entry of each category. `tests/customize_test.gd` checks every asset the catalog names exists.
 
 ## Art and audio
 

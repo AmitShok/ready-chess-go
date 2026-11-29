@@ -31,7 +31,7 @@ A bell rings: *READY... CHESS... GO!* You are a single ivory piece at the bottom
 | **Mouse** | Click any marked square to move there (hovering aims) |
 | **Arrows / WASD** | Move the aim between legal squares |
 | **Space / Enter** | Move to the aimed square (gold brackets). With no aim it advances one rank |
-| **Esc / P** | Pause |
+| **Esc / P** | Pause (Esc also backs out of menus) |
 | **R** | Restart the run |
 | **M** | Mute |
 | Gamepad | D-pad / left stick aim, A moves, Start pauses, Y restarts |
@@ -67,6 +67,132 @@ The board gets harder as you climb: faster patrols, longer patrol stretches, sho
 ### The Hand
 
 The camera starts creeping forward once you make your first move, and speeds up the higher you get. Fall behind it and the Hand's shadow spreads over your piece while a heartbeat speeds up and the screen bleeds red. Fall too far behind and the Hand reaches down out of the dark, closes around your piece and lifts it off the board. **REMOVED FROM PLAY.**
+
+## Customize
+
+**CUSTOMIZE** on the title screen opens a panel with three tabs: **PIECES**, **BOARD** and **SKY**. Every pick shows at once on the board beside the panel. Locked looks can still be previewed; they show the challenge that earns them and how close you are (e.g. *Play 10 runs (4/10)*). The first look in each tab is the original game's and is always yours.
+
+### Piece sets
+
+Each set restyles your piece *and* the black pieces, in one of three carved styles: **classic** (10-sided, lathe-turned), **gothic** (8-sided, tall and slim, a spire on every crown and a thorned collar) or **runestone** (5-sided, squat, like idols chipped from rock).
+
+| Set | Style | Look and effect | Challenge |
+| --- | --- | --- | --- |
+| Ivory & Ebony | Classic | The original | - |
+| Bone & Blood | Classic | Bleached bone against a blood-red army | Play 10 runs |
+| Marble & Rust | Runestone | Marble idols against rusted iron | Cross 30 ranks of the abyss |
+| Jade & Onyx | Gothic | **Effect:** an inner light breathes through the jade | Be promoted 5 times |
+| Gold & Obsidian | Gothic | **Effect:** a band of light sweeps over the gold; the obsidian glints violet | Reach rank 75 |
+| Frost & Shadow | Runestone | **Effect:** icy shimmer and glinting pixels, plus drifting frost | Cross 15 Queen's Lines |
+| Grave & Ghost | Classic | **Effect:** your piece dithers in and out of being (PS1 screen-door transparency), trailing wisps; gravestone soldiers | Be taken by the Hand 5 times |
+| Infernal | Gothic | **Effect:** lava cracks that glow and flow, rising embers | Reach rank 150 |
+| Starlight | Runestone | **Effect:** a starfield fixed to the screen shows through the piece, like a window into space | Reach rank 60 as the knight |
+
+### Boards
+
+| Board | Pattern | Challenge |
+| --- | --- | --- |
+| Crypt Marble | Bone and ebony marble (the original) | - |
+| Ashen Slate | Grey slate flags | Reach rank 20 as the pawn |
+| Overgrown | Slate swallowed by moss | Play 25 runs |
+| Frozen Lake | Fractured ice | Reach rank 50 |
+| Old Walnut | Planks with knots and nail heads | Climb 500 ranks in total |
+| Bloodstone | Red and black marble | Cross 100 patrol ranks |
+| Gilded | Marble veined with gold leaf | Reach rank 50 as the king |
+
+### Skies
+
+Each sky sets the fog, the ambient light, the moonlight and what drifts in the air.
+
+| Sky | Atmosphere | Challenge |
+| --- | --- | --- |
+| The Crypt | Cold blue dark, pale moon (the original) | - |
+| Snowfall | Grey winter light, falling snow | Play 5 runs |
+| Blood Moon | Red moon and fog, embers on the wind | Be struck by the black queen 3 times |
+| Will-o'-Wisps | Green marsh haze, drifting wisps | Fall into the abyss 10 times |
+| Ashfall | Burnt-orange haze, falling ash | Climb 1000 ranks in total |
+| The Void | No fog: the board floats among the stars | Cross 75 ranks of the abyss |
+
+A hazard rank counts as *crossed* once you've moved past it. Every run counts toward the challenges, including runs you restart or resign. The game over panel lists anything a run has just earned.
+
+### Unlock everything / reset progress
+
+**Options** has two buttons, each with a confirmation (NO is selected by default):
+
+- **UNLOCK EVERYTHING:** every piece, set, board and sky becomes yours without the challenges. It stays unlocked between sessions.
+- **RESET PROGRESS:** erases bests, runs, challenge counters and unlocks, and puts the original looks back. Your settings (volumes, brightness, etc.) are kept.
+
+| | |
+| --- | --- |
+| <img src="docs/screenshots/customize_pieces.png" width="420"> | <img src="docs/screenshots/customize_board.png" width="420"> |
+| *Pieces tab: Gold & Obsidian* | *Board tab: Frozen Lake* |
+| <img src="docs/screenshots/look_infernal.png" width="420"> | <img src="docs/screenshots/look_grave_ghost.png" width="420"> |
+| *Infernal on Bloodstone under Ashfall* | *Grave & Ghost on Overgrown with Will-o'-Wisps* |
+| <img src="docs/screenshots/look_frost_shadow.png" width="420"> | <img src="docs/screenshots/look_starlight.png" width="420"> |
+| *Frost & Shadow on Frozen Lake in Snowfall* | *Starlight on Gilded in the Void* |
+
+## Customize
+
+**CUSTOMIZE** on the title screen opens a panel with three tabs: **PIECES**, **BOARD** and **SKY**. Every pick shows at once on the board beside the panel. Locked looks can still be previewed; they show the challenge that earns them and how close you are (e.g. *Play 10 runs (4/10)*). The first look in each tab is the original game's and is always yours.
+
+### Piece sets
+
+Each set restyles your piece *and* the black pieces, in one of three carved styles: **classic** (10-sided, lathe-turned), **gothic** (8-sided, tall and slim, a spire on every crown and a thorned collar) or **runestone** (5-sided, squat, like idols chipped from rock).
+
+| Set | Style | Look and effect | Challenge |
+| --- | --- | --- | --- |
+| Ivory & Ebony | Classic | The original | - |
+| Bone & Blood | Classic | Bleached bone against a blood-red army | Play 10 runs |
+| Marble & Rust | Runestone | Marble idols against rusted iron | Cross 30 ranks of the abyss |
+| Jade & Onyx | Gothic | **Effect:** an inner light breathes through the jade | Be promoted 5 times |
+| Gold & Obsidian | Gothic | **Effect:** a band of light sweeps over the gold; the obsidian glints violet | Reach rank 75 |
+| Frost & Shadow | Runestone | **Effect:** icy shimmer and glinting pixels, plus drifting frost | Cross 15 Queen's Lines |
+| Grave & Ghost | Classic | **Effect:** your piece dithers in and out of being (PS1 screen-door transparency), trailing wisps; gravestone soldiers | Be taken by the Hand 5 times |
+| Infernal | Gothic | **Effect:** lava cracks that glow and flow, rising embers | Reach rank 150 |
+| Starlight | Runestone | **Effect:** a starfield fixed to the screen shows through the piece, like a window into space | Reach rank 60 as the knight |
+
+### Boards
+
+| Board | Pattern | Challenge |
+| --- | --- | --- |
+| Crypt Marble | Bone and ebony marble (the original) | - |
+| Ashen Slate | Grey slate flags | Reach rank 20 as the pawn |
+| Overgrown | Slate swallowed by moss | Play 25 runs |
+| Frozen Lake | Fractured ice | Reach rank 50 |
+| Old Walnut | Planks with knots and nail heads | Climb 500 ranks in total |
+| Bloodstone | Red and black marble | Cross 100 patrol ranks |
+| Gilded | Marble veined with gold leaf | Reach rank 50 as the king |
+
+### Skies
+
+Each sky sets the fog, the ambient light, the moonlight and what drifts in the air.
+
+| Sky | Atmosphere | Challenge |
+| --- | --- | --- |
+| The Crypt | Cold blue dark, pale moon (the original) | - |
+| Snowfall | Grey winter light, falling snow | Play 5 runs |
+| Blood Moon | Red moon and fog, embers on the wind | Be struck by the black queen 3 times |
+| Will-o'-Wisps | Green marsh haze, drifting wisps | Fall into the abyss 10 times |
+| Ashfall | Burnt-orange haze, falling ash | Climb 1000 ranks in total |
+| The Void | No fog: the board floats among the stars | Cross 75 ranks of the abyss |
+
+A hazard rank counts as *crossed* once you've moved past it. Every run counts toward the challenges, including runs you restart or resign. The game over panel lists anything a run has just earned.
+
+### Unlock everything / reset progress
+
+**Options** has two buttons, each with a confirmation (NO is selected by default):
+
+- **UNLOCK EVERYTHING:** every piece, set, board and sky becomes yours without the challenges. It stays unlocked between sessions.
+- **RESET PROGRESS:** erases bests, runs, challenge counters and unlocks, and puts the original looks back. Your settings (volumes, brightness, etc.) are kept.
+
+| | |
+| --- | --- |
+| <img src="docs/screenshots/customize_pieces.png" width="420"> | <img src="docs/screenshots/customize_board.png" width="420"> |
+| *Pieces tab: Gold & Obsidian* | *Board tab: Frozen Lake* |
+| <img src="docs/screenshots/look_infernal.png" width="420"> | <img src="docs/screenshots/look_grave_ghost.png" width="420"> |
+| *Infernal on Bloodstone under Ashfall* | *Grave & Ghost on Overgrown with Will-o'-Wisps* |
+| <img src="docs/screenshots/look_frost_shadow.png" width="420"> | <img src="docs/screenshots/look_starlight.png" width="420"> |
+| *Frost & Shadow on Frozen Lake in Snowfall* | *Starlight on Gilded in the Void* |
 
 ## Screenshots
 
@@ -107,13 +233,13 @@ Everything is kept in `user://ready_chess_go.cfg` (on Windows: `%APPDATA%\Godot\
 | Saved | When |
 | --- | --- |
 | **Settings:** brightness, master / effects / ambience / music volume, mute (M), fullscreen, screen shake, PS1 dither filter | The moment you change one |
-| **Progress:** best rank for each piece, overall best (which decides unlocks), runs played, total ranks climbed | When a run ends: checkmate, restart (R), resign, or closing the window mid-run |
+| **Progress:** best rank for each piece, overall best, runs played, total ranks climbed, challenge counters, UNLOCK EVERYTHING | When a run ends: checkmate, restart (R), resign, or closing the window mid-run |
+| **Looks:** equipped piece set, board and sky | The moment you pick one in Customize |
 | **Last piece played** | As soon as you start a run, so the title screen picks it next time |
 
 - **Safe writes:** each save goes to a temporary file first, the previous save is kept as `ready_chess_go.cfg.bak`, and only then is the new one swapped in. If the save is ever missing or damaged, the game loads the backup.
 - **Checked on load:** out-of-range or wrong-type values (from a hand-edited or damaged file) are clamped or reset, so a bad file can't break the game.
 - A run in progress isn't resumed after quitting (each run is a fresh, random board), but its best rank is always recorded.
-- Debug builds: press **U** on the title screen to unlock every piece (for testing; not saved).
 
 ## Project structure
 
@@ -124,13 +250,15 @@ resources/    PSX materials (.tres), UI theme
 scenes/       game.tscn (the whole game: world, HUD, title, options, pause, game over)
 scripts/
   autoload/   save_data.gd (settings, records, input map), sfx.gd (audio)
-  core/       chess_moves.gd (the rules), lane_gen.gd (seeded board generator)
-  world/      board, lane, player_piece, piece_model, the_hand, move_markers, kit
-  ui/         hud, title, options, pause_menu, game_over
+  core/       chess_moves.gd (the rules), lane_gen.gd (seeded board generator),
+              cosmetics.gd (every unlockable look and its challenge)
+  world/      board, lane, player_piece, piece_model, the_hand, move_markers, kit,
+              looks.gd (puts a set / board / sky on the world), atmosphere.gd (particles)
+  ui/         hud, title, customize, options, pause_menu, game_over
   game.gd     the run: states, camera creep, moves, deaths
-shaders/      psx_lit, psx_unlit, psx_glow, psx_decal, psx_screen
-tests/        rules_test, gameplay_test, save_test, capture (screenshots)
-tools/        build_art.ps1 + art_*.lua (Aseprite), build_models.gd, build_sfx.gd,
+shaders/      psx_lit, psx_unlit, psx_glow, psx_decal, psx_screen, psx_piece (set effects)
+tests/        rules_test, gameplay_test, save_test, customize_test, capture (screenshots)
+tools/        build_art.ps1 + art_*.lua (Aseprite; art_themes.lua makes the boards), build_models.gd, build_sfx.gd,
               build_all.ps1, godot.ps1, run_tests.ps1
 ```
 
@@ -142,7 +270,7 @@ Every generated asset can be rebuilt from source:
 powershell -File tools/build_all.ps1
 ```
 
-That runs, in order: the Aseprite Lua scripts (`tools/art_*.lua`, each keeps an editable `.aseprite` master in `assets/source/`), a Godot import, `tools/build_models.gd` (the lathe-turned chess pieces, props, the Hand and every PSX material), `tools/build_sfx.gd`, then a final import. The chess pieces are turned from radius/height profiles exactly like real pieces, at 10 sides with flat facets.
+That runs, in order: the Aseprite Lua scripts (`tools/art_*.lua`, each keeps an editable `.aseprite` master in `assets/source/`), a Godot import, `tools/build_models.gd` (the lathe-turned chess pieces, props, the Hand and every PSX material), `tools/build_sfx.gd`, then a final import. The chess pieces are turned from radius/height profiles exactly like real pieces, with flat facets, in all three carved styles.
 
 ## Tests
 
@@ -150,7 +278,7 @@ That runs, in order: the Aseprite Lua scripts (`tools/art_*.lua`, each keeps an 
 powershell -File tools/run_tests.ps1
 ```
 
-Three headless suites, each with its own isolated save profile and silent audio: the rules and board generator (34 checks), full gameplay on the real scene (52 checks), and saving and loading (38 checks). See [docs/VALIDATION.md](docs/VALIDATION.md). Screenshots are re-rendered with:
+Four headless suites, each with its own isolated save profile and silent audio: the rules and board generator (34 checks), full gameplay on the real scene (52 checks), saving and loading (47 checks), and customization and challenges (54 checks). See [docs/VALIDATION.md](docs/VALIDATION.md). Screenshots are re-rendered with:
 
 ```powershell
 powershell -File tools/godot.ps1 --audio-driver Dummy res://tests/capture.tscn -- --save-profile=capture

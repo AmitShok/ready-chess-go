@@ -7,7 +7,7 @@ extends Node
 const DT := 1.0 / 60.0
 const PLAIN := {"type": "rank", "obstacles": [], "promo": -1, "deco": []}
 const SETTINGS := ["master_volume", "sfx_volume", "ambience_volume", "music_volume", "muted", "fullscreen", "screen_shake", "psx_filter", "brightness"]
-const PROGRESS := ["best", "best_overall", "runs", "total_ranks", "last_piece"]
+const PROGRESS := ["best", "best_overall", "runs", "total_ranks", "last_piece", "unlock_all", "stats", "piece_set", "board_theme", "background"]
 
 var passed := 0
 var failed := 0
@@ -78,11 +78,18 @@ func _ready() -> void:
 	SaveData.runs = 9
 	SaveData.total_ranks = 120
 	SaveData.last_piece = "pawn"
+	SaveData.unlock_all = true
+	SaveData.stats = {"promotions": 4, "crossed_abyss": 31, "deaths_hand": 2}
+	SaveData.piece_set = "infernal"
+	SaveData.board_theme = "walnut"
+	SaveData.background = "void"
 	SaveData.save()
 	var r := reader()
 	for n in SETTINGS + PROGRESS:
 		check("%s is saved and loaded" % n, same(r.get(n), SaveData.get(n)), "%s vs %s" % [r.get(n), SaveData.get(n)])
-	check("unlocks come back with the progress (rank 33 earns the bishop)", r.is_unlocked("bishop") and not r.is_unlocked("rook"))
+	check("unlocks come back with the progress (everything, as UNLOCK EVERYTHING was on)", r.is_unlocked("queen") and Cosmetics.is_unlocked(Cosmetics.find(Cosmetics.PIECES, "starlight"), r))
+	r.unlock_all = false
+	check("and without it, rank 33 earns the bishop but not the rook", r.is_unlocked("bishop") and not r.is_unlocked("rook"))
 	r.free()
 	check("no temporary file is left behind", not FileAccess.file_exists(SaveData.path + ".tmp"))
 
@@ -117,6 +124,10 @@ func _ready() -> void:
 	bad.set_value("progress", "best_overall", 3)
 	bad.set_value("progress", "runs", -2)
 	bad.set_value("progress", "last_piece", "dragon")
+	bad.set_value("progress", "stats", {"promotions": -3, "crossed_queen": 4, "made_up": 99})
+	bad.set_value("looks", "piece_set", "no_such_set")
+	bad.set_value("looks", "board_theme", "gilded")
+	bad.set_value("looks", "background", 42)
 	bad.save(SaveData.path)
 	r = reader()
 	check("volumes are clamped to 0..1", same(r.master_volume, 1.0))
@@ -126,6 +137,9 @@ func _ready() -> void:
 	check("the overall best is never below a piece's best", r.best_overall == 12)
 	check("counters can't go negative", r.runs == 0)
 	check("an unknown last piece falls back to the knight", r.last_piece == "knight")
+	check("bad challenge counters are dropped", same(r.stats, {"crossed_queen": 4}), str(r.stats))
+	check("an unknown look falls back to the default", r.piece_set == "ivory_ebony" and r.background == "crypt")
+	check("a look that isn't earned (yet) falls back to the default", r.board_theme == "crypt")
 	r.free()
 	wipe()
 

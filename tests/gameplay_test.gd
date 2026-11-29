@@ -39,7 +39,7 @@ func _ready() -> void:
 	SaveData.best = {}
 	SaveData.best_overall = 0
 	SaveData.runs = 0
-	SaveData.all_unlocked = false
+	SaveData.unlock_all = false
 	SaveData.save()
 
 	game = load("res://scenes/game.tscn").instantiate()

@@ -1,6 +1,6 @@
 # Validation: 29 November 2026
 
-Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compatibility renderer on an NVIDIA RTX 5060 Laptop GPU. All three suites run with `powershell -File tools/run_tests.ps1`. Every test uses an isolated save profile (`--save-profile=<name>`, writing `user://test_<name>.cfg`) and the Dummy audio driver, so the player's own save is never touched.
+Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compatibility renderer on an NVIDIA RTX 5060 Laptop GPU. All four suites run with `powershell -File tools/run_tests.ps1`. Every test uses an isolated save profile (`--save-profile=<name>`, writing `user://test_<name>.cfg`) and the Dummy audio driver, so the player's own save is never touched.
 
 ## Rules and board generator: 34 / 34 passed
 
@@ -29,14 +29,26 @@ Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compat
 - **Mouse:** clicking a projected square picks that move; clicking empty sky picks nothing.
 - **Records:** a finished run is recorded, rank 25 unlocks the bishop (not the rook), the panel announces it, and it's on disk in the isolated test file.
 
-## Saving and loading: 38 / 38 passed
+## Saving and loading: 47 / 47 passed
 
 `tests/save_test.tscn` saves, then reads the file back with a second, separate SaveData (what the next launch would see).
 
-- **Round trip:** all 9 settings (brightness, four volumes, mute, fullscreen, screen shake, dither filter) and all 5 progress values (best per piece, overall best, runs, total ranks, last piece) come back exactly; unlocks follow from the loaded best.
+- **Round trip:** all 9 settings (brightness, four volumes, mute, fullscreen, screen shake, dither filter) and all 10 progress values (best per piece, overall best, runs, total ranks, last piece, UNLOCK EVERYTHING, challenge counters, piece set, board, sky) come back exactly; unlocks follow from the loaded progress, judged on the file's own data.
 - **Safe writes:** no temporary file is left behind; the previous save is kept as a backup; a damaged save and a missing save both fall back to the backup; with nothing at all, the game starts fresh.
-- **Bad values:** volumes and brightness are clamped, wrong types keep their defaults, unknown pieces and negative bests are dropped, the overall best is never below a piece's best, counters can't go negative, an unknown last piece falls back to the knight.
+- **Bad values:** volumes and brightness are clamped, wrong types keep their defaults, unknown pieces and negative bests are dropped, the overall best is never below a piece's best, counters can't go negative, an unknown last piece falls back to the knight; bad challenge counters are dropped; an unknown look, or one the file hasn't earned, falls back to the default.
 - **From the game:** an options change is saved at once (no need to press BACK); toggles too; mute is remembered; the chosen piece is saved as the run starts; restarting, resigning and closing the window mid-run all record the run's best rank; a run with no moves isn't counted; a checkmate is recorded once, not again when you play on.
+
+## Customization and challenges: 54 / 54 passed
+
+`tests/customize_test.tscn` covers the catalog, the challenges, both Options buttons, the looks on the live world and the Customize screen.
+
+- **Catalog:** 9 sets, 7 boards, 6 skies; unique ids; the first of each is a free default; every other has a valid challenge; every texture and mesh it names exists (all 3 carved styles for all 6 pieces).
+- **Challenges:** a new game has only the defaults; 5 runs earn Snowfall but not Bone & Blood, which shows "Play 10 runs (5/10)"; a run's counters unlock what they earn and are saved; unknown counters are ignored; locked looks can't be equipped, earned ones can.
+- **Unlock and reset:** UNLOCK EVERYTHING opens all pieces and looks and is saved; RESET PROGRESS locks everything again, wipes bests, runs and counters, restores the default looks and keeps the settings.
+- **On the world:** a set repaints your piece and the black pieces and recarves both (eyes follow the new shape) while statues and the crown keep theirs; Infernal adds lava and embers, Grave & Ghost the ghost effect, Starlight the stars; the default set has no effect or sparks; a board retextures every square; a sky changes fog, light and particles; the Crypt is untouched.
+- **Customize screen:** opens on the piece sets with the equipped one marked and padlocks on locked ones; a locked pick previews but doesn't equip and says how to earn it; switching tabs puts the equipped look back; BACK returns to the title with the board centred.
+- **Options:** both buttons ask first with NO focused; NO changes nothing; YES unlocks (button becomes ALL UNLOCKED, title shows every piece) or resets (locks return, default looks back on the board).
+- **In play:** crossing a patrol, an abyss and a Queen's Line counts each, a promotion counts, and how a run ends counts.
 
 ## Rendered review
 
@@ -49,6 +61,8 @@ Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compat
 - Black pieces were slightly brightened with a cold sheen, and their eyes enlarged.
 - A stale "PROMOTED" toast could carry into the next run; it is now cleared on restart.
 - Brightness (added later): `brightness_default.png` and `brightness_1_6.png` show the same frame. At 1.6 the black pieces and the scenery past the board's edge become readable, while the fog and blacks stay dark.
+
+Customization (added later): the Customize screen in all three tabs and six full looks in play (`customize_*.png`, `look_*.png`) were reviewed. Fixes from that review: the item buttons were widened (GOLD & OBSIDIAN was clipped), and Starlight was brightened with a denser starfield (it read as a near-black piece).
 
 ## Known limits
 

@@ -88,4 +88,25 @@ do
   c:save("white")
 end
 
+-- Lava rock for the Infernal set: charcoal split by orange cracks
+-- (psx_piece makes the orange glow and flow).
+do
+  local c = L.canvas(S, S)
+  local coal = L.rgb("1d1715")
+  local hot = L.rgb("ff6a1a")
+  c:fill(function(x, y)
+    return L.add(L.shade(coal, 0.8 + L.fbm(x, y, S, 51) * 0.5), (L.hash(x, y, 52) - 0.5) * 8)
+  end)
+  for v = 0, 4 do
+    local x, y = 0, math.floor(L.hash(v, 1, 53) * S)
+    for i = 1, S + 6 do
+      c:wpx(x, y, L.mix(hot, L.rgb("ffc040"), L.hash(i, v, 54) * 0.5))
+      local r = L.hash(i, v, 55)
+      x = x + 1
+      if r < 0.4 then y = y - 1 elseif r > 0.6 then y = y + 1 end
+    end
+  end
+  c:save("lava")
+end
+
 print("material textures ok")

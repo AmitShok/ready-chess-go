@@ -5,6 +5,7 @@ extends Control
 
 signal start_requested(kind: String)
 signal options_requested
+signal customize_requested
 
 const ICONS := "res://assets/textures/icon_%s.png"
 
@@ -13,6 +14,7 @@ const ICONS := "res://assets/textures/icon_%s.png"
 @onready var best: Label = $Center/Box/Best
 @onready var play_button: Button = $Center/Box/Buttons/Play
 @onready var options_button: Button = $Center/Box/Buttons/Options
+@onready var customize_button: Button = $Center/Box/Buttons/Customize
 @onready var quit_button: Button = $Center/Box/Buttons/Quit
 
 var selected := "knight"
@@ -30,6 +32,9 @@ func _ready() -> void:
 	options_button.pressed.connect(func() -> void:
 		Sfx.play("select", -6)
 		options_requested.emit())
+	customize_button.pressed.connect(func() -> void:
+		Sfx.play("select", -6)
+		customize_requested.emit())
 	quit_button.pressed.connect(func() -> void: get_tree().quit())
 	quit_button.visible = OS.get_name() != "Web"
 
@@ -76,7 +81,7 @@ func _on_piece(kind: String) -> void:
 		(buttons[kind] as Button).button_pressed = false
 		_describe(kind)
 		return
-	if kind == selected and visible:
+	if kind == selected and visible and is_inside_tree():
 		_start()
 		return
 	Sfx.play("select", -6)
@@ -89,13 +94,3 @@ func _start() -> void:
 	Sfx.play("select", -4)
 	start_requested.emit(selected)
 
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not visible:
-		return
-	# Debug builds only: U unlocks every piece (for testing).
-	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).physical_keycode == KEY_U:
-		SaveData.all_unlocked = true
-		refresh()
-		_describe(selected)
-		get_viewport().set_input_as_handled()

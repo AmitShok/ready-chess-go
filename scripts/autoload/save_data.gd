@@ -1,9 +1,11 @@
 extends Node
-## Settings, best ranks and which pieces are unlocked.
+## Settings, best ranks, challenge stats, unlocks and the chosen looks.
 ## Tests pass --save-profile=<name> to use an isolated file, so automated runs
 ## never touch the player's real save.
 
 signal settings_changed
+## Progress was wiped or everything was unlocked: menus and looks must refresh.
+signal progress_changed
 
 const VERSION := 1
 ## Best rank (on any piece) needed to unlock each piece.
@@ -32,7 +34,15 @@ var best_overall := 0
 var runs := 0
 var total_ranks := 0
 var last_piece := "knight"
-var all_unlocked := false   # debug builds: U on the title screen
+## Options > UNLOCK EVERYTHING: every piece and look, no challenges needed.
+var unlock_all := false
+## Challenge counters (see Cosmetics.STAT_KEYS).
+var stats := {}
+
+# Looks (see Cosmetics)
+var piece_set := "ivory_ebony"
+var board_theme := "crypt"
+var background := "crypt"
 
 
 func _ready() -> void:
@@ -81,18 +91,21 @@ func _setup_input() -> void:
 
 
 func is_unlocked(kind: String) -> bool:
-	return all_unlocked or best_overall >= int(UNLOCK_RANK.get(kind, 0))
+	return unlock_all or best_overall >= int(UNLOCK_RANK.get(kind, 0))
 
 
 func best_for(kind: String) -> int:
 	return int(best.get(kind, 0))
 
 
-## Records a finished run. Returns {new_best: bool, unlocked: Array[String]}.
-func record_run(kind: String, rank: int) -> Dictionary:
-	var before := {}
-	for k in ChessMoves.KINDS:
-		before[k] = is_unlocked(k)
+## Records a finished run and its challenge counters (e.g. {"promotions": 1}).
+## Returns {new_best: bool, unlocked: Array[String]}: the display names of
+## pieces and looks this run earned.
+func record_run(kind: String, rank: int, run_stats: Dictionary = {}) -> Dictionary:
+	var before := Cosmetics.unlocked_names()
+	for k in run_stats:
+		if k in Cosmetics.STAT_KEYS:
+			stats[k] = int(stats.get(k, 0)) + int(run_stats[k])
 	runs += 1
 	total_ranks += rank
 	last_piece = kind
@@ -101,11 +114,61 @@ func record_run(kind: String, rank: int) -> Dictionary:
 		best[kind] = rank
 	best_overall = maxi(best_overall, rank)
 	var unlocked: Array[String] = []
-	for k in ChessMoves.KINDS:
-		if is_unlocked(k) and not before[k]:
-			unlocked.append(k)
+	for n in Cosmetics.unlocked_names():
+		if not n in before:
+			unlocked.append(n)
 	save()
 	return {"new_best": new_best, "unlocked": unlocked}
+
+
+## Options > UNLOCK EVERYTHING.
+func unlock_everything() -> void:
+	unlock_all = true
+	save()
+	progress_changed.emit()
+
+
+## Options > RESET PROGRESS: bests, runs, challenge counters, unlocks and
+## looks go back to a new game. Settings (volumes, brightness...) are kept.
+func reset_progress() -> void:
+	best = {}
+	best_overall = 0
+	runs = 0
+	total_ranks = 0
+	stats = {}
+	unlock_all = false
+	last_piece = "knight"
+	piece_set = Cosmetics.default_id(Cosmetics.PIECES)
+	board_theme = Cosmetics.default_id(Cosmetics.BOARDS)
+	background = Cosmetics.default_id(Cosmetics.SKIES)
+	save()
+	progress_changed.emit()
+
+
+## The equipped look for a category.
+func selected(category: String) -> String:
+	match category:
+		Cosmetics.PIECES:
+			return piece_set
+		Cosmetics.BOARDS:
+			return board_theme
+	return background
+
+
+## Equips a look (only if it's unlocked). Returns true if it changed.
+func equip(category: String, id: String) -> bool:
+	var it := Cosmetics.find(category, id)
+	if it.is_empty() or not Cosmetics.is_unlocked(it):
+		return false
+	match category:
+		Cosmetics.PIECES:
+			piece_set = id
+		Cosmetics.BOARDS:
+			board_theme = id
+		_:
+			background = id
+	save()
+	return true
 
 
 func apply_settings() -> void:
@@ -143,6 +206,11 @@ func save() -> void:
 	cfg.set_value("progress", "runs", runs)
 	cfg.set_value("progress", "total_ranks", total_ranks)
 	cfg.set_value("progress", "last_piece", last_piece)
+	cfg.set_value("progress", "unlock_all", unlock_all)
+	cfg.set_value("progress", "stats", stats)
+	cfg.set_value("looks", "piece_set", piece_set)
+	cfg.set_value("looks", "board_theme", board_theme)
+	cfg.set_value("looks", "background", background)
 	var tmp := path + ".tmp"
 	if cfg.save(tmp) != OK:
 		push_warning("could not write the save file")
@@ -196,6 +264,26 @@ func _read(cfg: ConfigFile) -> void:
 	total_ranks = _count(cfg.get_value("progress", "total_ranks", 0))
 	var lp: Variant = cfg.get_value("progress", "last_piece", "knight")
 	last_piece = lp if lp is String and lp in ChessMoves.KINDS else "knight"
+	unlock_all = _flag(cfg.get_value("progress", "unlock_all", false), false)
+	stats = {}
+	var saved_stats: Variant = cfg.get_value("progress", "stats", {})
+	if saved_stats is Dictionary:
+		for k in Cosmetics.STAT_KEYS:
+			var n := _count((saved_stats as Dictionary).get(k, 0))
+			if n > 0:
+				stats[k] = n
+	# A look is only kept if it still exists and is still earned.
+	piece_set = _look(Cosmetics.PIECES, cfg.get_value("looks", "piece_set", ""))
+	board_theme = _look(Cosmetics.BOARDS, cfg.get_value("looks", "board_theme", ""))
+	background = _look(Cosmetics.SKIES, cfg.get_value("looks", "background", ""))
+
+
+func _look(category: String, v: Variant) -> String:
+	if v is String:
+		var it := Cosmetics.find(category, v)
+		if not it.is_empty() and Cosmetics.is_unlocked(it, self):
+			return v
+	return Cosmetics.default_id(category)
 
 
 func _unit(v: Variant, fallback: float) -> float:

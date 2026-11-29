@@ -227,6 +227,11 @@ func _build_meshes() -> void:
 	m.lathe(_p([[0, 0], [0.55, 0], [0.55, 0.22], [0.4, 0.28], [0.24, 3.5], [0, 3.95]]), 4, Vector3.ZERO, PI / 4)
 	_save(m.commit(), "obelisk")
 
+	# Atmosphere particles and piece-set sparks: a unit cube (reads from any angle).
+	m = MB.new()
+	m.box(Vector3.ZERO, Vector3.ONE)
+	_save(m.commit(), "mote")
+
 	# The black pieces' eyes.
 	m = MB.new()
 	m.box(Vector3.ZERO, Vector3(0.09, 0.05, 0.03))
@@ -251,45 +256,84 @@ func _build_meshes() -> void:
 	_build_pieces()
 
 
+## Carved styles for the piece sets: [file suffix, sides, radius scale, height scale, spires]
+##   classic    10-sided, as turned on a lathe
+##   gothic     8-sided, slimmer and taller, a spire on every crown
+##   runestone  5-sided, squat and heavy, like pieces chipped from rock
+const STYLES := [["", 10, 1.0, 1.0, false], ["_gothic", 8, 0.84, 1.16, true], ["_rune", 5, 1.12, 0.9, false]]
+const TOPS := {"pawn": 0.76, "rook": 0.91, "bishop": 1.04, "queen": 1.1, "king": 1.28, "knight": 0.98}
+
+
 func _build_pieces() -> void:
-	var m: MB
-	# Pawn
-	m = MB.new()
-	m.lathe(_p([[0, 0], [0.3, 0], [0.3, 0.07], [0.25, 0.11], [0.18, 0.15], [0.12, 0.32], [0.1, 0.42], [0.18, 0.45], [0.18, 0.49], [0.1, 0.51], [0.14, 0.55], [0.17, 0.62], [0.15, 0.69], [0.09, 0.74], [0, 0.76]]), PIECE_SIDES)
-	_save(m.commit(), "piece_pawn")
-	# Rook: a tower with a hollow top and four merlons.
-	m = MB.new()
-	m.lathe(_p([[0, 0], [0.33, 0], [0.33, 0.08], [0.27, 0.13], [0.2, 0.2], [0.17, 0.6], [0.25, 0.64], [0.25, 0.82], [0.19, 0.82], [0.19, 0.76], [0, 0.76]]), PIECE_SIDES)
-	for k in 4:
-		var a := PI / 4 + k * PI / 2
-		m.box(Vector3(cos(a) * 0.2, 0.865, sin(a) * 0.2), Vector3(0.12, 0.09, 0.12), Basis(Vector3.UP, -a))
-	_save(m.commit(), "piece_rook")
-	# Bishop: mitre with a ball on top (the slit is in the texture's ring).
-	m = MB.new()
-	m.lathe(_p([[0, 0], [0.31, 0], [0.31, 0.08], [0.25, 0.12], [0.18, 0.17], [0.11, 0.48], [0.19, 0.52], [0.19, 0.55], [0.1, 0.58], [0.15, 0.66], [0.17, 0.76], [0.13, 0.86], [0.06, 0.93], [0, 0.95]]), PIECE_SIDES)
-	m.ball(Vector3(0, 0.99, 0), 0.05)
-	m.box(Vector3(0.0, 0.8, 0.0), Vector3(0.36, 0.035, 0.05), Basis(Vector3.FORWARD, 0.7))
-	_save(m.commit(), "piece_bishop")
-	# Queen: flared crown ringed with eight points and an orb.
-	m = MB.new()
-	m.lathe(_p([[0, 0], [0.33, 0], [0.33, 0.08], [0.27, 0.12], [0.19, 0.18], [0.11, 0.62], [0.21, 0.66], [0.21, 0.69], [0.12, 0.72], [0.15, 0.8], [0.24, 0.94], [0.17, 0.95], [0.1, 0.97], [0, 1.0]]), PIECE_SIDES)
-	for k in 8:
-		var a := TAU * k / 8.0
-		m.ball(Vector3(cos(a) * 0.22, 0.97, sin(a) * 0.22), 0.04, 4)
-	m.ball(Vector3(0, 1.05, 0), 0.055)
-	_save(m.commit(), "piece_queen")
-	# King: tall crown and a cross.
-	m = MB.new()
-	m.lathe(_p([[0, 0], [0.34, 0], [0.34, 0.08], [0.28, 0.12], [0.2, 0.18], [0.12, 0.66], [0.22, 0.7], [0.22, 0.73], [0.13, 0.76], [0.17, 0.86], [0.21, 0.98], [0, 1.0]]), PIECE_SIDES)
-	m.box(Vector3(0, 1.12, 0), Vector3(0.07, 0.26, 0.07))
-	m.box(Vector3(0, 1.15, 0), Vector3(0.22, 0.07, 0.07))
-	_save(m.commit(), "piece_king")
-	# Knight: turned base and a carved horse head facing forward (-Z).
-	m = MB.new()
-	m.lathe(_p([[0, 0], [0.32, 0], [0.32, 0.08], [0.26, 0.12], [0.22, 0.18], [0.22, 0.22], [0, 0.22]]), PIECE_SIDES)
-	var head := _p([[-0.2, 0], [0.2, 0], [0.13, 0.18], [0.12, 0.28], [0.3, 0.36], [0.36, 0.46], [0.3, 0.55], [0.1, 0.66], [0.04, 0.78], [-0.02, 0.7], [-0.08, 0.76], [-0.12, 0.64], [-0.24, 0.46], [-0.25, 0.2]])
-	m.extrude(head, 0.24, 0.2)
-	_save(m.commit(), "piece_knight")
+	for style in STYLES:
+		for kind in TOPS:
+			_save(_scaled(_piece(kind, style[1], style[4]), style[2], style[3]), "piece_%s%s" % [kind, style[0]])
+
+
+func _piece(kind: String, sides: int, spire: bool) -> ArrayMesh:
+	var m := MB.new()
+	match kind:
+		"pawn":
+			m.lathe(_p([[0, 0], [0.3, 0], [0.3, 0.07], [0.25, 0.11], [0.18, 0.15], [0.12, 0.32], [0.1, 0.42], [0.18, 0.45], [0.18, 0.49], [0.1, 0.51], [0.14, 0.55], [0.17, 0.62], [0.15, 0.69], [0.09, 0.74], [0, 0.76]]), sides)
+		"rook":
+			# A tower with a hollow top and four merlons.
+			m.lathe(_p([[0, 0], [0.33, 0], [0.33, 0.08], [0.27, 0.13], [0.2, 0.2], [0.17, 0.6], [0.25, 0.64], [0.25, 0.82], [0.19, 0.82], [0.19, 0.76], [0, 0.76]]), sides)
+			for k in 4:
+				var a := PI / 4 + k * PI / 2
+				m.box(Vector3(cos(a) * 0.2, 0.865, sin(a) * 0.2), Vector3(0.12, 0.09, 0.12), Basis(Vector3.UP, -a))
+		"bishop":
+			# Mitre with a ball on top and the slit cut across it.
+			m.lathe(_p([[0, 0], [0.31, 0], [0.31, 0.08], [0.25, 0.12], [0.18, 0.17], [0.11, 0.48], [0.19, 0.52], [0.19, 0.55], [0.1, 0.58], [0.15, 0.66], [0.17, 0.76], [0.13, 0.86], [0.06, 0.93], [0, 0.95]]), sides)
+			m.ball(Vector3(0, 0.99, 0), 0.05)
+			m.box(Vector3(0.0, 0.8, 0.0), Vector3(0.36, 0.035, 0.05), Basis(Vector3.FORWARD, 0.7))
+		"queen":
+			# Flared crown ringed with eight points and an orb.
+			m.lathe(_p([[0, 0], [0.33, 0], [0.33, 0.08], [0.27, 0.12], [0.19, 0.18], [0.11, 0.62], [0.21, 0.66], [0.21, 0.69], [0.12, 0.72], [0.15, 0.8], [0.24, 0.94], [0.17, 0.95], [0.1, 0.97], [0, 1.0]]), sides)
+			for k in 8:
+				var a := TAU * k / 8.0
+				m.ball(Vector3(cos(a) * 0.22, 0.97, sin(a) * 0.22), 0.04, 4)
+			m.ball(Vector3(0, 1.05, 0), 0.055)
+		"king":
+			# Tall crown and a cross.
+			m.lathe(_p([[0, 0], [0.34, 0], [0.34, 0.08], [0.28, 0.12], [0.2, 0.18], [0.12, 0.66], [0.22, 0.7], [0.22, 0.73], [0.13, 0.76], [0.17, 0.86], [0.21, 0.98], [0, 1.0]]), sides)
+			m.box(Vector3(0, 1.12, 0), Vector3(0.07, 0.26, 0.07))
+			m.box(Vector3(0, 1.15, 0), Vector3(0.22, 0.07, 0.07))
+		"knight":
+			# Turned base and a carved horse head facing forward (-Z).
+			m.lathe(_p([[0, 0], [0.32, 0], [0.32, 0.08], [0.26, 0.12], [0.22, 0.18], [0.22, 0.22], [0, 0.22]]), sides)
+			var head := _p([[-0.2, 0], [0.2, 0], [0.13, 0.18], [0.12, 0.28], [0.3, 0.36], [0.36, 0.46], [0.3, 0.55], [0.1, 0.66], [0.04, 0.78], [-0.02, 0.7], [-0.08, 0.76], [-0.12, 0.64], [-0.24, 0.46], [-0.25, 0.2]])
+			m.extrude(head, 0.24, 0.2)
+	if spire:
+		var top: float = TOPS[kind]
+		m.lathe(_p([[0, 0], [0.04, 0], [0.014, 0.2], [0, 0.26]]), 4, Vector3(0, top - 0.03, 0))
+		# a thorned collar round the waist
+		for k in 4:
+			var a := TAU * k / 4.0 + PI / 4
+			m.box(Vector3(cos(a) * 0.2, 0.17, sin(a) * 0.2), Vector3(0.05, 0.12, 0.05), Basis(Vector3.UP, -a))
+	return m.commit()
+
+
+## Stretches a flat-shaded mesh and re-derives each face's normal.
+func _scaled(mesh: ArrayMesh, rs: float, ys: float) -> ArrayMesh:
+	if is_equal_approx(rs, 1.0) and is_equal_approx(ys, 1.0):
+		return mesh
+	var arrays := mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	for i in v.size():
+		v[i] = Vector3(v[i].x * rs, v[i].y * ys, v[i].z * rs)
+	for t in range(0, v.size(), 3):
+		var c := -(v[t + 1] - v[t]).cross(v[t + 2] - v[t])
+		if c.length_squared() > 1e-12:
+			c = c.normalized()
+			n[t] = c
+			n[t + 1] = c
+			n[t + 2] = c
+	arrays[Mesh.ARRAY_VERTEX] = v
+	arrays[Mesh.ARRAY_NORMAL] = n
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return out
 
 
 # --- Materials --------------------------------------------------------------------
@@ -311,8 +355,11 @@ func _build_materials() -> void:
 	for t in ["tile_bone", "tile_ebony", "tile_blood_bone", "tile_blood_ebony", "tile_stone", "tile_off", "rock", "iron", "wax"]:
 		_mat(t, "psx_lit", {"albedo_tex": t + ".png"})
 	_mat("carpet", "psx_lit", {"albedo_tex": "carpet.png", "uv_scale": Vector2(24, 1)})
-	_mat("ivory", "psx_lit", {"albedo_tex": "ivory.png", "emission_color": Color(0.07, 0.055, 0.04)})
-	_mat("ebony", "psx_lit", {"albedo_tex": "ebony.png", "albedo": Color(1.35, 1.35, 1.5), "emission_color": Color(0.045, 0.045, 0.07)})
+	# Your piece and the black pieces use psx_piece, which carries the piece-set effects.
+	# Looks swaps their textures, colours and effects at runtime for the chosen set.
+	_mat("ivory", "psx_piece", {"albedo_tex": "ivory.png", "emission_color": Color(0.07, 0.055, 0.04)})
+	_mat("ebony", "psx_piece", {"albedo_tex": "ebony.png", "albedo": Color(1.35, 1.35, 1.5), "emission_color": Color(0.045, 0.045, 0.07)})
+	_mat("mote", "psx_unlit", {"albedo_tex": "white.png", "affine": 0.0})
 	_mat("ebony_queen", "psx_lit", {"albedo_tex": "ebony.png", "albedo": Color(1.6, 1.2, 1.2), "emission_color": Color(0.32, 0.03, 0.02)})
 	_mat("stone_piece", "psx_lit", {"albedo_tex": "rock.png", "albedo": Color(1.35, 1.3, 1.35)})
 	_mat("skin", "psx_lit", {"albedo_tex": "skin.png", "emission_color": Color(0.05, 0.045, 0.045)})

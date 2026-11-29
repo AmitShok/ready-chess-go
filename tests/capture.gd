@@ -109,5 +109,39 @@ func _ready() -> void:
 	await shot("brightness_1_6")
 	SaveData.brightness = 1.0
 	SaveData.apply_settings()
+	# Customization: the screen, then whole looks in play.
+	SaveData.unlock_all = true
+	game.to_title()
+	game.title.customize_requested.emit()
+	game.customize.pick(4)
+	run(0.3)
+	await shot("customize_pieces")
+	game.customize.show_category(Cosmetics.BOARDS)
+	game.customize.pick(3)
+	run(0.2)
+	await shot("customize_board")
+	game.customize.show_category(Cosmetics.SKIES)
+	game.customize.pick(2)
+	run(1.0)
+	await shot("customize_sky")
+	game.customize.close()
+	for look in [["infernal", "bloodstone", "ashfall"], ["frost_shadow", "frozen", "snowfall"], ["grave_ghost", "overgrown", "wisps"], ["starlight", "gilded", "void"], ["gold_obsidian", "walnut", "crypt"], ["jade_onyx", "ashen", "crypt"]]:
+		SaveData.piece_set = look[0]
+		SaveData.board_theme = look[1]
+		SaveData.background = look[2]
+		game.show_equipped()
+		game._rng.seed = 11
+		game.start_run("knight")
+		game.skip_countdown()
+		for r in range(1, 4):
+			game.board.set_lane(r, {"type": "rank", "obstacles": [], "promo": -1, "deco": []})
+		game.move_by(1, 2)
+		run(0.5)
+		await shot("look_%s" % look[0])
+	SaveData.piece_set = "ivory_ebony"
+	SaveData.board_theme = "crypt"
+	SaveData.background = "crypt"
+	SaveData.unlock_all = false
+	game.show_equipped()
 	print("capture done")
 	get_tree().quit()

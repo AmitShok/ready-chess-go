@@ -50,6 +50,7 @@ func set_kind(k: String) -> void:
 		model.queue_free()
 	model = PieceModel.new()
 	model.kind = k
+	model.player = true
 	add_child(model)
 	if k == "knight" and absf(absf(_facing) - PI / 2) > 0.01:
 		_facing = _profile(1.0)

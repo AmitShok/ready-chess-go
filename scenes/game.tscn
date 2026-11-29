@@ -13,6 +13,8 @@
 [ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="11_pause"]
 [ext_resource type="Script" path="res://scripts/ui/game_over.gd" id="12_over"]
 [ext_resource type="Texture2D" path="res://assets/textures/icon_knight.png" id="13_icon"]
+[ext_resource type="Script" path="res://scripts/world/atmosphere.gd" id="14_atmos"]
+[ext_resource type="Script" path="res://scripts/ui/customize.gd" id="15_custom"]
 
 [sub_resource type="Environment" id="Environment_crypt"]
 background_mode = 1
@@ -64,6 +66,9 @@ script = ExtResource("4_markers")
 
 [node name="TheHand" type="Node3D" parent="."]
 script = ExtResource("5_hand")
+
+[node name="Atmosphere" type="Node3D" parent="."]
+script = ExtResource("14_atmos")
 
 [node name="Screen" type="CanvasLayer" parent="."]
 
@@ -331,17 +336,22 @@ theme_override_constants/separation = 8
 alignment = 1
 
 [node name="Play" type="Button" parent="UI/Title/Center/Box/Buttons"]
-custom_minimum_size = Vector2(96, 22)
+custom_minimum_size = Vector2(88, 22)
 layout_mode = 2
 text = "PLAY"
 
+[node name="Customize" type="Button" parent="UI/Title/Center/Box/Buttons"]
+custom_minimum_size = Vector2(88, 22)
+layout_mode = 2
+text = "CUSTOMIZE"
+
 [node name="Options" type="Button" parent="UI/Title/Center/Box/Buttons"]
-custom_minimum_size = Vector2(96, 22)
+custom_minimum_size = Vector2(88, 22)
 layout_mode = 2
 text = "OPTIONS"
 
 [node name="Quit" type="Button" parent="UI/Title/Center/Box/Buttons"]
-custom_minimum_size = Vector2(96, 22)
+custom_minimum_size = Vector2(88, 22)
 layout_mode = 2
 text = "QUIT"
 
@@ -375,7 +385,7 @@ layout_mode = 2
 
 [node name="Box" type="VBoxContainer" parent="UI/Options/Center/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 
 [node name="Heading" type="Label" parent="UI/Options/Center/Panel/Box"]
 layout_mode = 2
@@ -384,16 +394,24 @@ theme_override_font_sizes/font_size = 32
 text = "OPTIONS"
 horizontal_alignment = 1
 
-[node name="Brightness" type="HBoxContainer" parent="UI/Options/Center/Panel/Box"]
+[node name="Cols" type="HBoxContainer" parent="UI/Options/Center/Panel/Box"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Left" type="VBoxContainer" parent="UI/Options/Center/Panel/Box/Cols"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Brightness" type="HBoxContainer" parent="UI/Options/Center/Panel/Box/Cols/Left"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="UI/Options/Center/Panel/Box/Brightness"]
-custom_minimum_size = Vector2(90, 0)
+[node name="Label" type="Label" parent="UI/Options/Center/Panel/Box/Cols/Left/Brightness"]
+custom_minimum_size = Vector2(84, 0)
 layout_mode = 2
 text = "BRIGHTNESS"
 
-[node name="Slider" type="HSlider" parent="UI/Options/Center/Panel/Box/Brightness"]
-custom_minimum_size = Vector2(160, 14)
+[node name="Slider" type="HSlider" parent="UI/Options/Center/Panel/Box/Cols/Left/Brightness"]
+custom_minimum_size = Vector2(110, 14)
 layout_mode = 2
 size_flags_vertical = 4
 min_value = 0.7
@@ -401,79 +419,298 @@ max_value = 1.8
 step = 0.05
 value = 1.0
 
-[node name="Master" type="HBoxContainer" parent="UI/Options/Center/Panel/Box"]
+[node name="Master" type="HBoxContainer" parent="UI/Options/Center/Panel/Box/Cols/Left"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="UI/Options/Center/Panel/Box/Master"]
-custom_minimum_size = Vector2(90, 0)
+[node name="Label" type="Label" parent="UI/Options/Center/Panel/Box/Cols/Left/Master"]
+custom_minimum_size = Vector2(84, 0)
 layout_mode = 2
 text = "MASTER"
 
-[node name="Slider" type="HSlider" parent="UI/Options/Center/Panel/Box/Master"]
-custom_minimum_size = Vector2(160, 14)
+[node name="Slider" type="HSlider" parent="UI/Options/Center/Panel/Box/Cols/Left/Master"]
+custom_minimum_size = Vector2(110, 14)
 layout_mode = 2
 size_flags_vertical = 4
 max_value = 1.0
 step = 0.05
 
-[node name="Sfx" type="HBoxContainer" parent="UI/Options/Center/Panel/Box"]
+[node name="Sfx" type="HBoxContainer" parent="UI/Options/Center/Panel/Box/Cols/Left"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="UI/Options/Center/Panel/Box/Sfx"]
-custom_minimum_size = Vector2(90, 0)
+[node name="Label" type="Label" parent="UI/Options/Center/Panel/Box/Cols/Left/Sfx"]
+custom_minimum_size = Vector2(84, 0)
 layout_mode = 2
 text = "EFFECTS"
 
-[node name="Slider" type="HSlider" parent="UI/Options/Center/Panel/Box/Sfx"]
-custom_minimum_size = Vector2(160, 14)
+[node name="Slider" type="HSlider" parent="UI/Options/Center/Panel/Box/Cols/Left/Sfx"]
+custom_minimum_size = Vector2(110, 14)
 layout_mode = 2
 size_flags_vertical = 4
 max_value = 1.0
 step = 0.05
 
-[node name="Ambience" type="HBoxContainer" parent="UI/Options/Center/Panel/Box"]
+[node name="Ambience" type="HBoxContainer" parent="UI/Options/Center/Panel/Box/Cols/Left"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="UI/Options/Center/Panel/Box/Ambience"]
-custom_minimum_size = Vector2(90, 0)
+[node name="Label" type="Label" parent="UI/Options/Center/Panel/Box/Cols/Left/Ambience"]
+custom_minimum_size = Vector2(84, 0)
 layout_mode = 2
 text = "AMBIENCE"
 
-[node name="Slider" type="HSlider" parent="UI/Options/Center/Panel/Box/Ambience"]
-custom_minimum_size = Vector2(160, 14)
+[node name="Slider" type="HSlider" parent="UI/Options/Center/Panel/Box/Cols/Left/Ambience"]
+custom_minimum_size = Vector2(110, 14)
 layout_mode = 2
 size_flags_vertical = 4
 max_value = 1.0
 step = 0.05
 
-[node name="Music" type="HBoxContainer" parent="UI/Options/Center/Panel/Box"]
+[node name="Music" type="HBoxContainer" parent="UI/Options/Center/Panel/Box/Cols/Left"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="UI/Options/Center/Panel/Box/Music"]
-custom_minimum_size = Vector2(90, 0)
+[node name="Label" type="Label" parent="UI/Options/Center/Panel/Box/Cols/Left/Music"]
+custom_minimum_size = Vector2(84, 0)
 layout_mode = 2
 text = "MUSIC"
 
-[node name="Slider" type="HSlider" parent="UI/Options/Center/Panel/Box/Music"]
-custom_minimum_size = Vector2(160, 14)
+[node name="Slider" type="HSlider" parent="UI/Options/Center/Panel/Box/Cols/Left/Music"]
+custom_minimum_size = Vector2(110, 14)
 layout_mode = 2
 size_flags_vertical = 4
 max_value = 1.0
 step = 0.05
 
-[node name="Fullscreen" type="CheckButton" parent="UI/Options/Center/Panel/Box"]
+[node name="Right" type="VBoxContainer" parent="UI/Options/Center/Panel/Box/Cols"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Fullscreen" type="CheckButton" parent="UI/Options/Center/Panel/Box/Cols/Right"]
 layout_mode = 2
 text = "FULLSCREEN"
 
-[node name="Shake" type="CheckButton" parent="UI/Options/Center/Panel/Box"]
+[node name="Shake" type="CheckButton" parent="UI/Options/Center/Panel/Box/Cols/Right"]
 layout_mode = 2
 text = "SCREEN SHAKE"
 
-[node name="Filter" type="CheckButton" parent="UI/Options/Center/Panel/Box"]
+[node name="Filter" type="CheckButton" parent="UI/Options/Center/Panel/Box/Cols/Right"]
 layout_mode = 2
-text = "PS1 DITHER FILTER"
+text = "PS1 DITHER"
+
+[node name="Unlock" type="Button" parent="UI/Options/Center/Panel/Box/Cols/Right"]
+layout_mode = 2
+text = "UNLOCK EVERYTHING"
+
+[node name="Reset" type="Button" parent="UI/Options/Center/Panel/Box/Cols/Right"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.42, 0.36, 1)
+text = "RESET PROGRESS"
 
 [node name="Back" type="Button" parent="UI/Options/Center/Panel/Box"]
+layout_mode = 2
+text = "BACK"
+
+[node name="Confirm" type="Control" parent="UI/Options"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Shade" type="ColorRect" parent="UI/Options/Confirm"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Center" type="CenterContainer" parent="UI/Options/Confirm"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="UI/Options/Confirm/Center"]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="UI/Options/Confirm/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Question" type="Label" parent="UI/Options/Confirm/Center/Panel/Box"]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+text = "ARE YOU SURE?"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="UI/Options/Confirm/Center/Panel/Box"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Yes" type="Button" parent="UI/Options/Confirm/Center/Panel/Box/Buttons"]
+custom_minimum_size = Vector2(90, 22)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.42, 0.36, 1)
+text = "YES"
+
+[node name="No" type="Button" parent="UI/Options/Confirm/Center/Panel/Box/Buttons"]
+custom_minimum_size = Vector2(90, 22)
+layout_mode = 2
+text = "NO"
+
+[node name="Customize" type="Control" parent="UI"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("7_theme")
+script = ExtResource("15_custom")
+
+[node name="Panel" type="PanelContainer" parent="UI/Customize"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 298.0
+offset_bottom = -6.0
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="UI/Customize/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Tabs" type="HBoxContainer" parent="UI/Customize/Panel/Box"]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Pieces" type="Button" parent="UI/Customize/Panel/Box/Tabs"]
+custom_minimum_size = Vector2(86, 20)
+layout_mode = 2
+toggle_mode = true
+text = "PIECES"
+
+[node name="Board" type="Button" parent="UI/Customize/Panel/Box/Tabs"]
+custom_minimum_size = Vector2(86, 20)
+layout_mode = 2
+toggle_mode = true
+text = "BOARD"
+
+[node name="Sky" type="Button" parent="UI/Customize/Panel/Box/Tabs"]
+custom_minimum_size = Vector2(86, 20)
+layout_mode = 2
+toggle_mode = true
+text = "SKY"
+
+[node name="Items" type="GridContainer" parent="UI/Customize/Panel/Box"]
+layout_mode = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 2
+columns = 2
+
+[node name="Item0" type="Button" parent="UI/Customize/Panel/Box/Items"]
+custom_minimum_size = Vector2(130, 20)
+layout_mode = 2
+toggle_mode = true
+text = "ITEM"
+alignment = 0
+clip_text = true
+
+[node name="Item1" type="Button" parent="UI/Customize/Panel/Box/Items"]
+custom_minimum_size = Vector2(130, 20)
+layout_mode = 2
+toggle_mode = true
+text = "ITEM"
+alignment = 0
+clip_text = true
+
+[node name="Item2" type="Button" parent="UI/Customize/Panel/Box/Items"]
+custom_minimum_size = Vector2(130, 20)
+layout_mode = 2
+toggle_mode = true
+text = "ITEM"
+alignment = 0
+clip_text = true
+
+[node name="Item3" type="Button" parent="UI/Customize/Panel/Box/Items"]
+custom_minimum_size = Vector2(130, 20)
+layout_mode = 2
+toggle_mode = true
+text = "ITEM"
+alignment = 0
+clip_text = true
+
+[node name="Item4" type="Button" parent="UI/Customize/Panel/Box/Items"]
+custom_minimum_size = Vector2(130, 20)
+layout_mode = 2
+toggle_mode = true
+text = "ITEM"
+alignment = 0
+clip_text = true
+
+[node name="Item5" type="Button" parent="UI/Customize/Panel/Box/Items"]
+custom_minimum_size = Vector2(130, 20)
+layout_mode = 2
+toggle_mode = true
+text = "ITEM"
+alignment = 0
+clip_text = true
+
+[node name="Item6" type="Button" parent="UI/Customize/Panel/Box/Items"]
+custom_minimum_size = Vector2(130, 20)
+layout_mode = 2
+toggle_mode = true
+text = "ITEM"
+alignment = 0
+clip_text = true
+
+[node name="Item7" type="Button" parent="UI/Customize/Panel/Box/Items"]
+custom_minimum_size = Vector2(130, 20)
+layout_mode = 2
+toggle_mode = true
+text = "ITEM"
+alignment = 0
+clip_text = true
+
+[node name="Item8" type="Button" parent="UI/Customize/Panel/Box/Items"]
+custom_minimum_size = Vector2(130, 20)
+layout_mode = 2
+toggle_mode = true
+text = "ITEM"
+alignment = 0
+clip_text = true
+
+[node name="Name" type="Label" parent="UI/Customize/Panel/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.4, 1)
+text = "NAME"
+
+[node name="Desc" type="Label" parent="UI/Customize/Panel/Box"]
+custom_minimum_size = Vector2(264, 30)
+modulate = Color(0.78, 0.74, 0.68, 1)
+layout_mode = 2
+size_flags_vertical = 3
+text = "DESCRIPTION"
+autowrap_mode = 2
+
+[node name="Status" type="Label" parent="UI/Customize/Panel/Box"]
+custom_minimum_size = Vector2(264, 0)
+layout_mode = 2
+text = "EQUIPPED"
+autowrap_mode = 2
+
+[node name="Back" type="Button" parent="UI/Customize/Panel/Box"]
 layout_mode = 2
 text = "BACK"
 

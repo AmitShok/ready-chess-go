@@ -41,6 +41,10 @@ const DEATHS := {
 @onready var options: OptionsMenu = $UI/Options
 @onready var pause_menu: PauseMenu = $UI/Pause
 @onready var game_over: GameOverPanel = $UI/GameOver
+@onready var customize: CustomizeMenu = $UI/Customize
+@onready var atmosphere: Atmosphere = $Atmosphere
+@onready var moon: DirectionalLight3D = $Moon
+@onready var world_env: WorldEnvironment = $WorldEnvironment
 
 var state := State.TITLE
 ## The piece this run started as (records are kept for it even after promotion).
@@ -52,6 +56,13 @@ var moves: Array[Dictionary] = []
 var cursor := -1
 var death_info := {}
 var result := {}
+## Challenge counters gathered this run (see Cosmetics.STAT_KEYS).
+var run_stats := {}
+var _counted_to := 0
+## Sideways camera offset: the Customize panel covers the left of the screen,
+## so the board slides right while it is open.
+var view_shift := 0.0
+const CUSTOMIZE_SHIFT := -3.6
 
 var _cursor_key := Vector2i.ZERO
 var _cursor_set := false
@@ -76,6 +87,16 @@ func _ready() -> void:
 	title.options_requested.connect(func() -> void:
 		title.close()
 		options.open())
+	title.customize_requested.connect(func() -> void:
+		title.close()
+		view_shift = CUSTOMIZE_SHIFT
+		customize.open())
+	customize.preview_requested.connect(show_look)
+	customize.closed.connect(func() -> void:
+		view_shift = 0.0
+		show_equipped()
+		title.open(title.selected))
+	SaveData.progress_changed.connect(_on_progress_changed)
 	options.closed.connect(func() -> void: title.open(title.selected))
 	pause_menu.resumed.connect(resume)
 	pause_menu.restart_requested.connect(func() -> void: start_run(piece))
@@ -85,6 +106,7 @@ func _ready() -> void:
 	SaveData.settings_changed.connect(_apply_filter)
 	_apply_filter()
 	piece = SaveData.last_piece if SaveData.is_unlocked(SaveData.last_piece) else "knight"
+	show_equipped()
 	to_title()
 	Sfx.start_loops()
 
@@ -103,6 +125,8 @@ func new_world(seed_value: int) -> void:
 	_cursor_set = false
 	_danger = 0.0
 	_checked = false
+	run_stats = {}
+	_counted_to = 0
 	hand.hide_hand()
 	markers.clear()
 	board.ensure(AHEAD, -BEHIND)
@@ -135,11 +159,51 @@ func start_run(kind: String) -> void:
 	_count_step = -1
 
 
+# --- Looks ------------------------------------------------------------------------
+
+## Puts a set / board / sky on the world (equipped or just being previewed).
+func show_look(category: String, id: String) -> void:
+	Looks.show(category, id, get_tree(), world_env.environment, moon, atmosphere)
+
+
+func show_equipped() -> void:
+	for cat in Cosmetics.CATEGORIES:
+		show_look(cat, SaveData.selected(cat))
+
+
+## Progress was reset or everything unlocked: refresh what's on show.
+func _on_progress_changed() -> void:
+	show_equipped()
+	if not SaveData.is_unlocked(piece):
+		piece = "knight"
+	title.refresh()
+
+
+func _bump(stat: String, n: int = 1) -> void:
+	run_stats[stat] = int(run_stats.get(stat, 0)) + n
+
+
+## Counts every hazard rank now left behind you (for the challenges).
+func _count_crossed(new_best: int) -> void:
+	for r in range(_counted_to + 1, new_best):
+		var lane := board.lane(r)
+		if lane == null:
+			continue
+		match lane.type:
+			LaneGen.PATROL:
+				_bump("crossed_patrol")
+			LaneGen.ABYSS:
+				_bump("crossed_abyss")
+			LaneGen.QUEEN:
+				_bump("crossed_queen")
+	_counted_to = maxi(_counted_to, new_best - 1)
+
+
 ## A run left early (restart, resign, closing the window) still counts: its
 ## best rank is recorded like any other run. A run with no moves made doesn't.
 func record_abandoned_run() -> void:
 	if (state == State.PLAY or state == State.PAUSED) and started:
-		result = SaveData.record_run(piece, best_row)
+		result = SaveData.record_run(piece, best_row, run_stats)
 		started = false
 
 
@@ -329,6 +393,7 @@ func _on_landed() -> void:
 	if lane.promo_col >= 0 and roundi(player.cx) == lane.promo_col:
 		_promote(lane)
 	if player.row > best_row:
+		_count_crossed(player.row)
 		best_row = player.row
 		hud.set_score(best_row)
 	hud.set_square(ChessMoves.square_name(roundi(player.cx), player.row))
@@ -345,6 +410,7 @@ func _promote(lane: Lane) -> void:
 	var kind: String = choices[_rng.randi() % choices.size()]
 	player.set_kind(kind)
 	lane.use_promotion()
+	_bump("promotions")
 	hud.set_piece(kind)
 	hud.toast("PROMOTED TO %s" % ChessMoves.NAMES[kind])
 	Sfx.play("promote", -2.0)
@@ -364,6 +430,7 @@ func _die(info: Dictionary) -> void:
 	hud.set_check(false)
 	markers.clear()
 	var cause: String = info.cause
+	_bump("deaths_" + cause)
 	player.kill(cause, int(info.get("dir", 1)))
 	match cause:
 		"captured", "queen":
@@ -375,7 +442,7 @@ func _die(info: Dictionary) -> void:
 		"hand":
 			hand.grab(player)
 			Sfx.play("hand")
-	result = SaveData.record_run(piece, best_row)
+	result = SaveData.record_run(piece, best_row, run_stats)
 
 
 func _step_dead(delta: float) -> void:
@@ -419,12 +486,13 @@ func _on_charged(lane: Lane) -> void:
 ## Locked to the middle of the board so all nine files are always in view; it
 ## follows the creep line exactly (no smoothing or lag).
 func _update_camera(_delta: float) -> void:
-	var focus := Vector3(0, 0, -(scroll + LOOK_AHEAD))
+	var focus := Vector3(view_shift, 0, -(scroll + LOOK_AHEAD))
 	var jolt := Vector3.ZERO
 	if _shake > 0.0 and SaveData.screen_shake:
 		jolt = Vector3(_rng.randf_range(-1, 1), _rng.randf_range(-1, 1), 0) * _shake * 0.22
 	camera.position = focus + CAMERA_OFFSET + jolt
 	camera.look_at(focus + jolt * 0.5, Vector3.UP)
+	atmosphere.follow(focus)
 
 
 func _update_fx(delta: float) -> void:
