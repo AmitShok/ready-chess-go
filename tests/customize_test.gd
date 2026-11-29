@@ -171,7 +171,7 @@ func _ready() -> void:
 
 	print("The Customize screen")
 	game.title.customize_requested.emit()
-	check("CUSTOMIZE opens the screen and slides the board aside", game.customize.visible and is_equal_approx(game.view_shift, game.CUSTOMIZE_SHIFT))
+	check("CUSTOMIZE opens the screen and slides the board aside", game.customize.visible and game.view_shift.is_equal_approx(game.VIEWS[game.view].customize_shift))
 	check("it opens on the piece sets, with the equipped one marked", game.customize.category == Cosmetics.PIECES and (game.customize.grid.get_child(0) as Button).button_pressed)
 	check("locked items show a padlock", (game.customize.grid.get_child(1) as Button).icon != null)
 	game.customize.pick(7)
@@ -181,7 +181,7 @@ func _ready() -> void:
 	check("switching tabs puts the equipped set back", Looks.shown[Cosmetics.PIECES] == "ivory_ebony")
 	check("the sky tab lists six skies", (game.customize.grid.get_child(5) as Button).visible and not (game.customize.grid.get_child(6) as Button).visible)
 	game.customize.close()
-	check("BACK returns to the title with the board centred", game.title.visible and is_equal_approx(game.view_shift, 0.0))
+	check("BACK returns to the title with the board centred", game.title.visible and game.view_shift.is_equal_approx(Vector3.ZERO))
 
 	print("Options: unlock and reset")
 	game.title.options_requested.emit()

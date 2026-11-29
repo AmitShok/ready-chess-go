@@ -1,6 +1,6 @@
 # Validation: 29 November 2026
 
-Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compatibility renderer on an NVIDIA RTX 5060 Laptop GPU. All four suites run with `powershell -File tools/run_tests.ps1`. Every test uses an isolated save profile (`--save-profile=<name>`, writing `user://test_<name>.cfg`) and the Dummy audio driver, so the player's own save is never touched.
+Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compatibility renderer on an NVIDIA RTX 5060 Laptop GPU. All five suites run with `powershell -File tools/run_tests.ps1`. Every test uses an isolated save profile (`--save-profile=<name>`, writing `user://test_<name>.cfg`) and the Dummy audio driver, so the player's own save is never touched.
 
 ## Rules and board generator: 34 / 34 passed
 
@@ -50,6 +50,20 @@ Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compat
 - **Options:** both buttons ask first with NO focused; NO changes nothing; YES unlocks (button becomes ALL UNLOCKED, title shows every piece) or resets (locks return, default looks back on the board).
 - **In play:** crossing a patrol, an abyss and a Queen's Line counts each, a promotion counts, and how a run ends counts.
 
+## Phones, tablets and touch: 83 / 83 passed
+
+`tests/view_test.tscn` resizes the window to real device shapes (headless Godot supports this) and drives the real scene.
+
+- **Orientation:** tall screens are portrait, wide and square ones landscape.
+- **For each of** a phone in portrait (540 x 1170, 19.5:9), the same phone in landscape, a 4:3 tablet both ways and a desktop window:
+  - the right camera is chosen, the PS1 resolution follows the screen, and the screen is filled edge to edge
+  - all nine files are on screen; the rank where the Hand strikes is on screen; at least 9 ranks ahead are visible in portrait and 5 in landscape
+  - your piece sits low on the screen (between half and 90% of the height)
+  - a square is at least 40 physical pixels wide
+  - the title, options, customize and checkmate panels fit on screen, a picked look is scrolled into view, and your piece stays visible beside the Customize panel
+- **Touch:** real screen-touch events (turned into clicks by Godot, as on a phone): the pause button shows; tapping a marked square moves there; a slightly-off tap still counts; a tap far from any marked square does nothing; the on-screen pause button pauses and a tapped RESUME carries on.
+- **Rotating mid-run:** turning the phone sideways switches camera without disturbing the run, tapping still works, and turning it back returns to portrait.
+
 ## Rendered review
 
 `tests/capture.tscn` renders a staged run with a real window and writes `docs/screenshots/`. Each shot was reviewed by eye. Fixes made from that review:
@@ -64,7 +78,9 @@ Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compat
 
 Customization (added later): the Customize screen in all three tabs and six full looks in play (`customize_*.png`, `look_*.png`) were reviewed. Fixes from that review: the item buttons were widened (GOLD & OBSIDIAN was clipped), and Starlight was brightened with a denser starfield (it read as a near-black piece).
 
+Phones (added later): portrait and landscape phone screenshots (`portrait_*.png`, `phone_landscape_*.png`) were reviewed. Fixes from that review and the view test: the title tagline now wraps in portrait, the Customize tabs and list were narrowed to fit a 270-pixel-wide screen, the portrait list gets the spare height and scrolls to the picked look.
+
 ## Known limits
 
 - Leaked-object warnings at exit in headless runs come from shared meshes and materials cached for the whole session (`Kit`). They are harmless.
-- Not yet checked: a web or mobile export, and gamepad input on real hardware (bindings are in `SaveData._setup_input`).
+- Not yet checked: a web or mobile export on a physical device (no export preset exists yet), and gamepad input on real hardware (bindings are in `SaveData._setup_input`).

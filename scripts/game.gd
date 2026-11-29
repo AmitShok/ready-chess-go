@@ -16,8 +16,23 @@ const CREEP_GAIN := 0.55     # extra creep at full difficulty
 const HAND_LINE := 2.7       # this far behind the camera, the Hand takes you
 const DANGER_START := 0.8    # the shadow starts spreading here
 const BACK_LIMIT := 8        # how far back below your best you may retreat
-const LOOK_AHEAD := 1.3
-const CAMERA_OFFSET := Vector3(1.2, 11.0, 5.6)
+## Screen orientations. The game picks one from the window's shape and
+## switches live (e.g. when a phone is rotated).
+##   landscape  the original framing: 480 x 270, field of view fitted to the height
+##   portrait   270 x 480, a higher and steeper camera whose field of view is
+##              fitted to the WIDTH, so all nine files always fit across a narrow
+##              phone; it shows far more of the board ahead and keeps your piece
+##              in the lower third, with the Hand line still on screen
+## The low resolution flips with the screen, so the PS1 pixels stay the same
+## size, and "expand" stretching fills any phone shape edge to edge.
+const LANDSCAPE := "landscape"
+const PORTRAIT := "portrait"
+const VIEWS := {
+	LANDSCAPE: {"size": Vector2i(480, 270), "offset": Vector3(1.2, 11.0, 5.6), "fov": 40.0, "keep_width": false,
+		"look_ahead": 1.3, "customize_shift": Vector3(-3.6, 0, 0)},
+	PORTRAIT: {"size": Vector2i(270, 480), "offset": Vector3(0.6, 13.5, 5.0), "fov": 40.0, "keep_width": true,
+		"look_ahead": 3.5, "customize_shift": Vector3(0, 0, 6.0)},
+}
 const COUNT_STEP := 0.7
 const COUNTDOWN := [["READY", "bell_ready"], ["CHESS", "bell_chess"], ["GO!", "bell_go"]]
 const HEAR_RANKS := 9
@@ -59,10 +74,11 @@ var result := {}
 ## Challenge counters gathered this run (see Cosmetics.STAT_KEYS).
 var run_stats := {}
 var _counted_to := 0
-## Sideways camera offset: the Customize panel covers the left of the screen,
-## so the board slides right while it is open.
-var view_shift := 0.0
-const CUSTOMIZE_SHIFT := -3.6
+## The orientation in use (LANDSCAPE / PORTRAIT).
+var view := ""
+## Camera offset while Customize is open, so its panel doesn't cover the board
+## (it sits on the left in landscape, at the bottom in portrait).
+var view_shift := Vector3.ZERO
 
 var _cursor_key := Vector2i.ZERO
 var _cursor_set := false
@@ -89,14 +105,17 @@ func _ready() -> void:
 		options.open())
 	title.customize_requested.connect(func() -> void:
 		title.close()
-		view_shift = CUSTOMIZE_SHIFT
+		view_shift = VIEWS[view].customize_shift
 		customize.open())
 	customize.preview_requested.connect(show_look)
 	customize.closed.connect(func() -> void:
-		view_shift = 0.0
+		view_shift = Vector3.ZERO
 		show_equipped()
 		title.open(title.selected))
 	SaveData.progress_changed.connect(_on_progress_changed)
+	hud.pause_pressed.connect(pause)
+	get_tree().root.size_changed.connect(_on_window_resized)
+	_on_window_resized()
 	options.closed.connect(func() -> void: title.open(title.selected))
 	pause_menu.resumed.connect(resume)
 	pause_menu.restart_requested.connect(func() -> void: start_run(piece))
@@ -157,6 +176,34 @@ func start_run(kind: String) -> void:
 	state = State.COUNTDOWN
 	_count_t = 0.0
 	_count_step = -1
+
+
+# --- Screen orientation -------------------------------------------------------------
+
+static func orientation_for(size: Vector2) -> String:
+	return PORTRAIT if size.y > size.x else LANDSCAPE
+
+
+func _on_window_resized() -> void:
+	set_view(orientation_for(Vector2(get_window().size)))
+
+
+## Switches the camera, the low resolution and every menu's layout.
+func set_view(v: String) -> void:
+	if v == view:
+		return
+	view = v
+	var c: Dictionary = VIEWS[v]
+	get_window().content_scale_size = c.size
+	RenderingServer.global_shader_parameter_set("psx_snap_res", Vector2(c.size) * 0.5)
+	camera.fov = c.fov
+	camera.keep_aspect = Camera3D.KEEP_WIDTH if c.keep_width else Camera3D.KEEP_HEIGHT
+	if customize.visible:
+		view_shift = c.customize_shift
+	var portrait := v == PORTRAIT
+	for ui in [hud, title, options, customize, game_over]:
+		ui.set_portrait(portrait)
+	_update_camera(0.0)
 
 
 # --- Looks ------------------------------------------------------------------------
@@ -486,11 +533,12 @@ func _on_charged(lane: Lane) -> void:
 ## Locked to the middle of the board so all nine files are always in view; it
 ## follows the creep line exactly (no smoothing or lag).
 func _update_camera(_delta: float) -> void:
-	var focus := Vector3(view_shift, 0, -(scroll + LOOK_AHEAD))
+	var c: Dictionary = VIEWS[view if view != "" else LANDSCAPE]
+	var focus := Vector3(0, 0, -(scroll + float(c.look_ahead))) + view_shift
 	var jolt := Vector3.ZERO
 	if _shake > 0.0 and SaveData.screen_shake:
 		jolt = Vector3(_rng.randf_range(-1, 1), _rng.randf_range(-1, 1), 0) * _shake * 0.22
-	camera.position = focus + CAMERA_OFFSET + jolt
+	camera.position = focus + (c.offset as Vector3) + jolt
 	camera.look_at(focus + jolt * 0.5, Vector3.UP)
 	atmosphere.follow(focus)
 
@@ -553,17 +601,24 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## The legal move under a point on the screen (viewport pixels), or -1.
+## Matches against where each marked square appears on screen, within most of
+## a square's width, so a finger doesn't have to be exact (and a tap on a tall
+## piece standing on a square still counts as that square).
 func pick(screen_pos: Vector2) -> int:
-	var from := camera.project_ray_origin(screen_pos)
-	var dir := camera.project_ray_normal(screen_pos)
-	if absf(dir.y) < 0.001:
-		return -1
-	var hit := from + dir * (-from.y / dir.y)
 	var best := -1
-	var best_d := 0.75
+	var best_d := INF
 	for i in moves.size():
-		var d := Vector2(Kit.file_x(float(moves[i].x)) - hit.x, -float(moves[i].row) - hit.z).length()
+		var w := Vector3(Kit.file_x(float(moves[i].x)), 0.0, -float(moves[i].row))
+		if camera.is_position_behind(w):
+			continue
+		var d := camera.unproject_position(w).distance_to(screen_pos)
 		if d < best_d:
 			best_d = d
 			best = i
-	return best
+	return best if best_d <= square_px() * 0.75 else -1
+
+
+## How wide one square looks on screen, in viewport pixels, where your piece is.
+func square_px() -> float:
+	var p := Vector3(Kit.file_x(player.cx), 0, -player.row)
+	return camera.unproject_position(p).distance_to(camera.unproject_position(p + Vector3.RIGHT))

@@ -16,3 +16,4 @@
 - Pixel textures and icons come from the Aseprite Lua scripts in `tools/art_*.lua` (masters kept in `assets/source/`). Meshes and materials come from `tools/build_models.gd`. Sounds come from `tools/build_sfx.gd`. Rebuild everything with `tools/build_all.ps1`.
 - UI is laid out as nodes in `scenes/game.tscn`, not built in code.
 - The camera stays locked to the board's centre with no smoothing or lag, and the player's piece must always be on screen.
+- The game must stay fully playable by touch in portrait and landscape. Camera setups live in `VIEWS` in `scripts/game.gd`; every menu has a `set_portrait()`. Any new screen or HUD element needs a portrait layout, and `tests/view_test.gd` must cover it (it checks every panel fits on phone and tablet screens).

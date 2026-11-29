@@ -143,5 +143,53 @@ func _ready() -> void:
 	SaveData.background = "crypt"
 	SaveData.unlock_all = false
 	game.show_equipped()
+	# Phones: portrait (19.5:9) and landscape.
+	for device in [["portrait", Vector2i(540, 1170)], ["phone_landscape", Vector2i(1170, 540)]]:
+		get_window().size = device[1]
+		for i in 3:
+			await get_tree().process_frame
+		game._on_window_resized()
+		game.hud.set_touch(true)
+		game._rng.seed = 38
+		game.to_title()
+		run(0.5)
+		await shot("%s_title" % device[0])
+		game._rng.seed = 7
+		game.start_run("knight")
+		game.skip_countdown()
+		var pb: Board = game.board
+		pb.set_lane(1, {"type": "rank", "obstacles": [{"col": 2, "kind": "candles", "var": 0, "rot": 0.4, "h": 1.0}], "promo": -1, "deco": []})
+		pb.set_lane(2, {"type": "patrol", "dir": 1, "speed": 0.6, "movers": [{"x": 0.5, "kind": "rook"}, {"x": 7.6, "kind": "rook"}], "deco": []})
+		pb.set_lane(3, {"type": "patrol", "dir": -1, "speed": 0.9, "movers": [{"x": 1.0, "kind": "pawn"}, {"x": 2.05, "kind": "pawn"}, {"x": 3.1, "kind": "pawn"}], "deco": []})
+		pb.set_lane(4, {"type": "rank", "obstacles": [{"col": 2, "kind": "fallen", "var": 4, "rot": 0.7, "h": 1.0}], "promo": 6, "deco": []})
+		pb.set_lane(5, {"type": "abyss", "dir": 1, "speed": 0.8, "platforms": [{"x": 1.0, "len": 3}, {"x": 6.5, "len": 2}]})
+		pb.set_lane(6, {"type": "abyss", "dir": -1, "speed": 1.1, "platforms": [{"x": 3.5, "len": 4}, {"x": 9.0, "len": 2}]})
+		pb.set_lane(8, {"type": "queen_line", "dir": 1, "first": 0.5, "gap_min": 4.0, "gap_max": 5.0, "seed": 2, "deco": []})
+		run(0.4)
+		await shot("%s_play" % device[0])
+		pb.set_lane(2, {"type": "rank", "obstacles": [], "promo": -1, "deco": []})
+		game.move_by(1, 2)
+		run(0.6)
+		for i in int(20.0 / DT):
+			game.step(DT)
+			if game._danger > 0.8:
+				break
+		await shot("%s_hand" % device[0])
+		game.to_title()
+		game.title.close()
+		game.title.customize_requested.emit()
+		game.customize.pick(4)
+		run(0.3)
+		await shot("%s_customize" % device[0])
+		game.customize.close()
+		game.title.close()
+		game.options.open()
+		await shot("%s_options" % device[0])
+		game.options.close()
+		game.title.close()
+		game.game_over.show_result("TAKEN BY A BLACK ROOK", "It never even slowed down.", 12, 40, true, ["MARBLE & RUST SET"])
+		await shot("%s_game_over" % device[0])
+		game.game_over.close()
+	get_window().size = Vector2i(1440, 810)
 	print("capture done")
 	get_tree().quit()

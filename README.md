@@ -11,7 +11,7 @@ You are one chess piece, and you may only ever move the way that piece moves.
 
 ![Godot 4.7](https://img.shields.io/badge/Godot-4.7-478CBF?logo=godotengine&logoColor=white)
 ![GDScript](https://img.shields.io/badge/GDScript-typed-355570)
-![Platform](https://img.shields.io/badge/platform-Windows-0078D6)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20mobile-0078D6)
 ![Status](https://img.shields.io/badge/status-in%20development-f2c440)
 
 <img src="docs/screenshots/play_start.png" alt="The first ranks of the board" width="860">
@@ -35,8 +35,32 @@ A bell rings: *READY... CHESS... GO!* You are a single ivory piece at the bottom
 | **R** | Restart the run |
 | **M** | Mute |
 | Gamepad | D-pad / left stick aim, A moves, Start pauses, Y restarts |
+| **Touchscreen** | Tap a marked square to move there; the **II** button (top right) pauses |
 
 Every legal square is outlined. A **red** outline over the abyss means there's no slab there *right now*: you can still jump, and you'd better time it.
+
+## Phones and tablets
+
+The game plays fully by touch, held upright or sideways, and switches live when you rotate the device.
+
+| | Portrait | Landscape |
+| --- | --- | --- |
+| Resolution | 270 x 480 (PS1 pixels stay the same size) | 480 x 270 |
+| Camera | Higher and steeper, field of view fitted to the screen's *width* so all nine files always fit; shows about twice as many ranks ahead; your piece sits in the lower third | The original framing |
+| Menus | Pieces 3 per row, buttons 2 per row, Options in one column, Customize across the bottom with a scrolling list | As on desktop |
+
+- **Taps** snap to the nearest marked square on screen within most of a square's width, so you don't have to hit it exactly, and tapping a tall piece standing on a square still counts as that square. Squares are at least 40 physical pixels wide on phones.
+- On touchscreens the hint reads *TAP A MARKED SQUARE TO MOVE* and a **II** pause button appears in the top-right corner.
+- The picture stretches to fill any screen shape edge to edge (tall 19.5:9 phones, 4:3 tablets) instead of showing black bars. On desktop you can try portrait mode by making the window taller than it is wide.
+
+| | | |
+| --- | --- | --- |
+| <img src="docs/screenshots/portrait_play.png" width="250"> | <img src="docs/screenshots/portrait_title.png" width="250"> | <img src="docs/screenshots/portrait_customize.png" width="250"> |
+| *Portrait play* | *Portrait title* | *Portrait Customize* |
+
+<img src="docs/screenshots/phone_landscape_play.png" width="860">
+
+*A phone held sideways (19.5:9): the same camera as desktop, with more board at the sides.*
 
 ## The pieces
 
@@ -194,7 +218,8 @@ scripts/
   ui/         hud, title, customize, options, pause_menu, game_over
   game.gd     the run: states, camera creep, moves, deaths
 shaders/      psx_lit, psx_unlit, psx_glow, psx_decal, psx_screen, psx_piece (set effects)
-tests/        rules_test, gameplay_test, save_test, customize_test, capture (screenshots)
+tests/        rules_test, gameplay_test, save_test, customize_test, view_test (phones, tablets,
+              orientation, touch), capture (screenshots, desktop and phone)
 tools/        build_art.ps1 + art_*.lua (Aseprite; art_themes.lua makes the boards), build_models.gd, build_sfx.gd,
               build_all.ps1, godot.ps1, run_tests.ps1
 ```
@@ -215,7 +240,7 @@ That runs, in order: the Aseprite Lua scripts (`tools/art_*.lua`, each keeps an 
 powershell -File tools/run_tests.ps1
 ```
 
-Four headless suites, each with its own isolated save profile and silent audio: the rules and board generator (34 checks), full gameplay on the real scene (52 checks), saving and loading (47 checks), and customization and challenges (54 checks). See [docs/VALIDATION.md](docs/VALIDATION.md). Screenshots are re-rendered with:
+Five headless suites, each with its own isolated save profile and silent audio: the rules and board generator (34 checks), full gameplay on the real scene (52 checks), saving and loading (47 checks), customization and challenges (54 checks), and phones, tablets and touch (83 checks). See [docs/VALIDATION.md](docs/VALIDATION.md). Screenshots are re-rendered with:
 
 ```powershell
 powershell -File tools/godot.ps1 --audio-driver Dummy res://tests/capture.tscn -- --save-profile=capture
@@ -226,3 +251,5 @@ powershell -File tools/godot.ps1 --audio-driver Dummy res://tests/capture.tscn -
 - Game, code, pixel art, models, sound and music: Floor 38 Studio
 - Font: m6x11 by Daniel Linssen ([managore.itch.io/m6x11](https://managore.itch.io/m6x11)), free with attribution
 - Built with [Godot Engine 4.7](https://godotengine.org)
+
+> **Note:** phone and tablet play is verified with simulated screens and real touch events in the test suite. No Android or web export preset is set up yet, and the game hasn't been run on a physical device.

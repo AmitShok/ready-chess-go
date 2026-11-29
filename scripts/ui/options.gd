@@ -24,6 +24,8 @@ const COLS := "Center/Panel/Box/Cols/"
 @onready var yes_button: Button = $Confirm/Center/Panel/Box/Buttons/Yes
 @onready var no_button: Button = $Confirm/Center/Panel/Box/Buttons/No
 
+@onready var cols: GridContainer = $Center/Panel/Box/Cols
+
 ## What the confirmation box is asking about: "unlock", "reset" or "".
 var pending := ""
 
@@ -48,6 +50,11 @@ func _ready() -> void:
 	yes_button.pressed.connect(answer.bind(true))
 	no_button.pressed.connect(answer.bind(false))
 	back.pressed.connect(close)
+
+
+## Portrait stacks the sliders above the switches and buttons.
+func set_portrait(portrait: bool) -> void:
+	cols.columns = 1 if portrait else 2
 
 
 func open() -> void:

@@ -35,5 +35,9 @@ func show_result(cause_title: String, cause_line: String, reached: int, best_ran
 	again_button.grab_focus()
 
 
+func set_portrait(portrait: bool) -> void:
+	($Center/Panel/Box as Control).custom_minimum_size.x = 230 if portrait else 260
+
+
 func close() -> void:
 	visible = false

@@ -9,7 +9,9 @@ signal customize_requested
 
 const ICONS := "res://assets/textures/icon_%s.png"
 
-@onready var pieces_box: HBoxContainer = $Center/Box/Pieces
+@onready var pieces_box: GridContainer = $Center/Box/Pieces
+@onready var buttons_box: GridContainer = $Center/Box/Buttons
+@onready var logo: HBoxContainer = $Center/Box/Logo
 @onready var desc: Label = $Center/Box/Desc
 @onready var best: Label = $Center/Box/Best
 @onready var play_button: Button = $Center/Box/Buttons/Play
@@ -37,6 +39,19 @@ func _ready() -> void:
 		customize_requested.emit())
 	quit_button.pressed.connect(func() -> void: get_tree().quit())
 	quit_button.visible = OS.get_name() != "Web"
+
+
+## Portrait: 3 pieces and 2 buttons per row, a smaller logo, narrower text.
+func set_portrait(portrait: bool) -> void:
+	pieces_box.columns = 3 if portrait else 6
+	buttons_box.columns = 2 if portrait else 4
+	for l in logo.get_children():
+		(l as Label).add_theme_font_size_override("font_size", 32 if portrait else 48)
+	logo.add_theme_constant_override("separation", 8 if portrait else 14)
+	desc.custom_minimum_size = Vector2(250, 48) if portrait else Vector2(430, 32)
+	var tag: Label = $Center/Box/Tag
+	tag.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if portrait else TextServer.AUTOWRAP_OFF
+	tag.custom_minimum_size.x = 250 if portrait else 0
 
 
 func open(kind: String) -> void:

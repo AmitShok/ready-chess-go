@@ -14,7 +14,9 @@ const LOCK := "res://assets/textures/icon_lock.png"
 	Cosmetics.BOARDS: $Panel/Box/Tabs/Board as Button,
 	Cosmetics.SKIES: $Panel/Box/Tabs/Sky as Button,
 }
-@onready var grid: GridContainer = $Panel/Box/Items
+@onready var panel: PanelContainer = $Panel
+@onready var scroll: ScrollContainer = $Panel/Box/Scroll
+@onready var grid: GridContainer = $Panel/Box/Scroll/Items
 @onready var item_name: Label = $Panel/Box/Name
 @onready var desc: Label = $Panel/Box/Desc
 @onready var status: Label = $Panel/Box/Status
@@ -32,6 +34,40 @@ func _ready() -> void:
 		var b: Button = grid.get_child(i)
 		b.pressed.connect(pick.bind(i))
 	back.pressed.connect(close)
+
+
+## Landscape: a panel down the left, two columns of looks, the board on the
+## right. Portrait: a panel across the bottom, one scrolling column, the board above.
+func set_portrait(portrait: bool) -> void:
+	if portrait:
+		panel.anchor_left = 0.0
+		panel.anchor_top = 0.44
+		panel.anchor_right = 1.0
+		panel.anchor_bottom = 1.0
+		panel.offset_left = 4
+		panel.offset_top = 0
+		panel.offset_right = -4
+		panel.offset_bottom = -4
+	else:
+		panel.anchor_left = 0.0
+		panel.anchor_top = 0.0
+		panel.anchor_right = 0.0
+		panel.anchor_bottom = 1.0
+		panel.offset_left = 6
+		panel.offset_top = 6
+		panel.offset_right = 298
+		panel.offset_bottom = -6
+	grid.columns = 1 if portrait else 2
+	for t in tabs.values():
+		(t as Button).custom_minimum_size.x = 72 if portrait else 86
+	scroll.custom_minimum_size = Vector2(0, 92 if portrait else 124)
+	# Portrait gives spare height to the list; landscape to the description.
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL if portrait else Control.SIZE_FILL
+	desc.size_flags_vertical = Control.SIZE_FILL if portrait else Control.SIZE_EXPAND_FILL
+	for b in grid.get_children():
+		(b as Button).custom_minimum_size = Vector2(226 if portrait else 130, 20)   # room for the scroll bar
+	for l in [desc, status]:
+		(l as Label).custom_minimum_size.x = 236 if portrait else 264
 
 
 func open() -> void:
@@ -74,6 +110,7 @@ func show_category(cat: String) -> void:
 	_describe(looking)
 	if focus:
 		focus.grab_focus()
+		scroll.ensure_control_visible(focus)
 
 
 ## Shows item `i` on the board; equips it if it's been earned.
@@ -90,6 +127,7 @@ func pick(i: int) -> void:
 		Sfx.play("tick", -4, 0.6)
 	for j in grid.get_child_count():
 		(grid.get_child(j) as Button).button_pressed = j == i
+	scroll.ensure_control_visible(grid.get_child(i) as Control)
 	_describe(it.id)
 
 

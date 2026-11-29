@@ -11,11 +11,32 @@ extends Control
 @onready var big: Label = $Big
 @onready var check: Label = $Check
 @onready var hint: Label = $Hint
+@onready var pause_button: Button = $PauseButton
+
+signal pause_pressed
+
+const HINT_MOUSE := "CLICK A MARKED SQUARE  -  OR ARROWS TO AIM, SPACE TO MOVE"
+const HINT_TOUCH := "TAP A MARKED SQUARE TO MOVE"
 
 var _toast_t := 0.0
 var _big_t := 0.0
 var _hint_t := 0.0
 var _time := 0.0
+
+
+func _ready() -> void:
+	pause_button.pressed.connect(func() -> void: pause_pressed.emit())
+	set_touch(DisplayServer.is_touchscreen_available())
+
+
+## Touchscreens get the on-screen pause button and a tap hint.
+func set_touch(on: bool) -> void:
+	pause_button.visible = on
+	hint.text = HINT_TOUCH if on else HINT_MOUSE
+
+
+func set_portrait(_portrait: bool) -> void:
+	pass   # everything here is anchored to the corners and edges; nothing to move
 
 
 func reset(kind: String, best_rank: int) -> void:

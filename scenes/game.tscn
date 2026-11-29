@@ -137,6 +137,21 @@ grow_horizontal = 0
 text = "BEST 0"
 horizontal_alignment = 2
 
+[node name="PauseButton" type="Button" parent="UI/Hud"]
+visible = false
+custom_minimum_size = Vector2(28, 24)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -36.0
+offset_top = 26.0
+offset_right = -8.0
+offset_bottom = 50.0
+grow_horizontal = 0
+focus_mode = 0
+text = "II"
+
 [node name="Toast" type="Label" parent="UI/Hud"]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 1
@@ -187,12 +202,16 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -20.0
+offset_left = 6.0
+offset_top = -36.0
+offset_right = -6.0
 offset_bottom = -4.0
 grow_horizontal = 2
 grow_vertical = 0
 text = "CLICK A MARKED SQUARE  -  OR ARROWS TO AIM, SPACE TO MOVE"
 horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 2
 
 [node name="Title" type="Control" parent="UI"]
 layout_mode = 3
@@ -264,10 +283,12 @@ layout_mode = 2
 text = "THE BOARD NEVER ENDS. MOVE AS YOUR PIECE MOVES."
 horizontal_alignment = 1
 
-[node name="Pieces" type="HBoxContainer" parent="UI/Title/Center/Box"]
+[node name="Pieces" type="GridContainer" parent="UI/Title/Center/Box"]
 layout_mode = 2
-theme_override_constants/separation = 4
-alignment = 1
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 6
 
 [node name="Pawn" type="Button" parent="UI/Title/Center/Box/Pieces"]
 custom_minimum_size = Vector2(68, 46)
@@ -330,10 +351,12 @@ text = "KNIGHT"
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="Buttons" type="HBoxContainer" parent="UI/Title/Center/Box"]
+[node name="Buttons" type="GridContainer" parent="UI/Title/Center/Box"]
 layout_mode = 2
-theme_override_constants/separation = 8
-alignment = 1
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 4
+columns = 4
 
 [node name="Play" type="Button" parent="UI/Title/Center/Box/Buttons"]
 custom_minimum_size = Vector2(88, 22)
@@ -394,9 +417,11 @@ theme_override_font_sizes/font_size = 32
 text = "OPTIONS"
 horizontal_alignment = 1
 
-[node name="Cols" type="HBoxContainer" parent="UI/Options/Center/Panel/Box"]
+[node name="Cols" type="GridContainer" parent="UI/Options/Center/Panel/Box"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+columns = 2
 
 [node name="Left" type="VBoxContainer" parent="UI/Options/Center/Panel/Box/Cols"]
 layout_mode = 2
@@ -613,13 +638,18 @@ layout_mode = 2
 toggle_mode = true
 text = "SKY"
 
-[node name="Items" type="GridContainer" parent="UI/Customize/Panel/Box"]
+[node name="Scroll" type="ScrollContainer" parent="UI/Customize/Panel/Box"]
+custom_minimum_size = Vector2(0, 124)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Items" type="GridContainer" parent="UI/Customize/Panel/Box/Scroll"]
 layout_mode = 2
 theme_override_constants/h_separation = 4
 theme_override_constants/v_separation = 2
 columns = 2
 
-[node name="Item0" type="Button" parent="UI/Customize/Panel/Box/Items"]
+[node name="Item0" type="Button" parent="UI/Customize/Panel/Box/Scroll/Items"]
 custom_minimum_size = Vector2(130, 20)
 layout_mode = 2
 toggle_mode = true
@@ -627,7 +657,7 @@ text = "ITEM"
 alignment = 0
 clip_text = true
 
-[node name="Item1" type="Button" parent="UI/Customize/Panel/Box/Items"]
+[node name="Item1" type="Button" parent="UI/Customize/Panel/Box/Scroll/Items"]
 custom_minimum_size = Vector2(130, 20)
 layout_mode = 2
 toggle_mode = true
@@ -635,7 +665,7 @@ text = "ITEM"
 alignment = 0
 clip_text = true
 
-[node name="Item2" type="Button" parent="UI/Customize/Panel/Box/Items"]
+[node name="Item2" type="Button" parent="UI/Customize/Panel/Box/Scroll/Items"]
 custom_minimum_size = Vector2(130, 20)
 layout_mode = 2
 toggle_mode = true
@@ -643,7 +673,7 @@ text = "ITEM"
 alignment = 0
 clip_text = true
 
-[node name="Item3" type="Button" parent="UI/Customize/Panel/Box/Items"]
+[node name="Item3" type="Button" parent="UI/Customize/Panel/Box/Scroll/Items"]
 custom_minimum_size = Vector2(130, 20)
 layout_mode = 2
 toggle_mode = true
@@ -651,7 +681,7 @@ text = "ITEM"
 alignment = 0
 clip_text = true
 
-[node name="Item4" type="Button" parent="UI/Customize/Panel/Box/Items"]
+[node name="Item4" type="Button" parent="UI/Customize/Panel/Box/Scroll/Items"]
 custom_minimum_size = Vector2(130, 20)
 layout_mode = 2
 toggle_mode = true
@@ -659,7 +689,7 @@ text = "ITEM"
 alignment = 0
 clip_text = true
 
-[node name="Item5" type="Button" parent="UI/Customize/Panel/Box/Items"]
+[node name="Item5" type="Button" parent="UI/Customize/Panel/Box/Scroll/Items"]
 custom_minimum_size = Vector2(130, 20)
 layout_mode = 2
 toggle_mode = true
@@ -667,7 +697,7 @@ text = "ITEM"
 alignment = 0
 clip_text = true
 
-[node name="Item6" type="Button" parent="UI/Customize/Panel/Box/Items"]
+[node name="Item6" type="Button" parent="UI/Customize/Panel/Box/Scroll/Items"]
 custom_minimum_size = Vector2(130, 20)
 layout_mode = 2
 toggle_mode = true
@@ -675,7 +705,7 @@ text = "ITEM"
 alignment = 0
 clip_text = true
 
-[node name="Item7" type="Button" parent="UI/Customize/Panel/Box/Items"]
+[node name="Item7" type="Button" parent="UI/Customize/Panel/Box/Scroll/Items"]
 custom_minimum_size = Vector2(130, 20)
 layout_mode = 2
 toggle_mode = true
@@ -683,7 +713,7 @@ text = "ITEM"
 alignment = 0
 clip_text = true
 
-[node name="Item8" type="Button" parent="UI/Customize/Panel/Box/Items"]
+[node name="Item8" type="Button" parent="UI/Customize/Panel/Box/Scroll/Items"]
 custom_minimum_size = Vector2(130, 20)
 layout_mode = 2
 toggle_mode = true
