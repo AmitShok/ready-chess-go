@@ -50,6 +50,7 @@ The game plays fully by touch, held upright or sideways, and switches live when 
 | Menus | Pieces 3 per row, buttons 2 per row, Options in one column, Customize across the bottom with a scrolling list | As on desktop |
 
 - **Taps** snap to the nearest marked square on screen within most of a square's width, so you don't have to hit it exactly, and tapping a tall piece standing on a square still counts as that square. Squares are at least 40 physical pixels wide on phones.
+- **Scrolling lists** (the Customize looks) follow your finger, keep gliding after a flick, and a drag never picks the look it started on. The scroll bar is wide enough for a thumb; the mouse can drag them too, and keyboard or gamepad focus scrolls them.
 - On touchscreens the hint reads *TAP A MARKED SQUARE TO MOVE* and a **II** pause button appears in the top-right corner.
 - The picture stretches to fill any screen shape edge to edge (tall 19.5:9 phones, 4:3 tablets) instead of showing black bars. On desktop you can try portrait mode by making the window taller than it is wide.
 
@@ -240,7 +241,7 @@ That runs, in order: the Aseprite Lua scripts (`tools/art_*.lua`, each keeps an 
 powershell -File tools/run_tests.ps1
 ```
 
-Five headless suites, each with its own isolated save profile and silent audio: the rules and board generator (34 checks), full gameplay on the real scene (52 checks), saving and loading (47 checks), customization and challenges (54 checks), and phones, tablets and touch (83 checks). See [docs/VALIDATION.md](docs/VALIDATION.md). Screenshots are re-rendered with:
+Five headless suites, each with its own isolated save profile and silent audio: the rules and board generator (34 checks), full gameplay on the real scene (52 checks), saving and loading (47 checks), customization and challenges (54 checks), and phones, tablets and touch (96 checks). See [docs/VALIDATION.md](docs/VALIDATION.md). Screenshots are re-rendered with:
 
 ```powershell
 powershell -File tools/godot.ps1 --audio-driver Dummy res://tests/capture.tscn -- --save-profile=capture

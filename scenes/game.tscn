@@ -15,6 +15,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/icon_knight.png" id="13_icon"]
 [ext_resource type="Script" path="res://scripts/world/atmosphere.gd" id="14_atmos"]
 [ext_resource type="Script" path="res://scripts/ui/customize.gd" id="15_custom"]
+[ext_resource type="Script" path="res://scripts/ui/touch_scroll.gd" id="16_scroll"]
 
 [sub_resource type="Environment" id="Environment_crypt"]
 background_mode = 1
@@ -642,6 +643,7 @@ text = "SKY"
 custom_minimum_size = Vector2(0, 124)
 layout_mode = 2
 horizontal_scroll_mode = 0
+script = ExtResource("16_scroll")
 
 [node name="Items" type="GridContainer" parent="UI/Customize/Panel/Box/Scroll"]
 layout_mode = 2

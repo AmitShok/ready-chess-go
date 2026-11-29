@@ -50,7 +50,7 @@ Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compat
 - **Options:** both buttons ask first with NO focused; NO changes nothing; YES unlocks (button becomes ALL UNLOCKED, title shows every piece) or resets (locks return, default looks back on the board).
 - **In play:** crossing a patrol, an abyss and a Queen's Line counts each, a promotion counts, and how a run ends counts.
 
-## Phones, tablets and touch: 83 / 83 passed
+## Phones, tablets and touch: 96 / 96 passed
 
 `tests/view_test.tscn` resizes the window to real device shapes (headless Godot supports this) and drives the real scene.
 
@@ -62,6 +62,7 @@ Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compat
   - a square is at least 40 physical pixels wide
   - the title, options, customize and checkmate panels fit on screen, a picked look is scrolled into view, and your piece stays visible beside the Customize panel
 - **Touch:** real screen-touch events (turned into clicks by Godot, as on a phone): the pause button shows; tapping a marked square moves there; a slightly-off tap still counts; a tap far from any marked square does nothing; the on-screen pause button pauses and a tapped RESUME carries on.
+- **Scrolling by touch (Customize list, portrait phone):** the list is long enough to scroll and its bar is thumb-wide; dragging up from a button scrolls with the finger without picking that look, and the drag ends on lift; dragging down scrolls back; a flick keeps gliding, slows to a stop and never passes the end; a drag starting outside the list does nothing; a plain tap still picks; a real mouse drag scrolls too; keyboard focus on the last look scrolls it into view.
 - **Rotating mid-run:** turning the phone sideways switches camera without disturbing the run, tapping still works, and turning it back returns to portrait.
 
 ## Rendered review

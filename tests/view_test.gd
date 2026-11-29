@@ -67,6 +67,38 @@ func tap(at: Vector2) -> void:
 		await get_tree().process_frame
 
 
+## A finger pressing at `from`, sliding to `to` in `steps` moves, and lifting
+## off (viewport pixels). `speed` is the finger's speed reported at the end.
+func drag(from: Vector2, to: Vector2, steps: int = 8, speed: float = 300.0) -> void:
+	var xf: Transform2D = get_viewport().get_screen_transform()
+	var t := InputEventScreenTouch.new()
+	t.index = 0
+	t.position = xf * from
+	t.pressed = true
+	Input.parse_input_event(t)
+	Input.flush_buffered_events()
+	await get_tree().process_frame
+	var prev := from
+	for i in range(1, steps + 1):
+		var at := from.lerp(to, float(i) / steps)
+		var d := InputEventScreenDrag.new()
+		d.index = 0
+		d.position = xf * at
+		d.relative = (at - prev) * xf.get_scale()
+		d.velocity = (to - from).normalized() * speed
+		Input.parse_input_event(d)
+		Input.flush_buffered_events()
+		prev = at
+		await get_tree().process_frame
+	var up := InputEventScreenTouch.new()
+	up.index = 0
+	up.position = xf * to
+	up.pressed = false
+	Input.parse_input_event(up)
+	Input.flush_buffered_events()
+	await get_tree().process_frame
+
+
 func set_device(size: Vector2i) -> void:
 	get_window().size = size
 	await frames()
@@ -163,6 +195,89 @@ func _ready() -> void:
 	check("the on-screen pause button pauses", game.state == game.State.PAUSED, str(game.state))
 	await tap(game.pause_menu.resume_button.get_global_rect().get_center())
 	check("and RESUME (tapped) carries on", game.state == game.State.PLAY, str(game.state))
+
+	print("Scrolling the Customize list by touch (phone, portrait)")
+	game.to_title()
+	game.title.close()
+	game.title.customize_requested.emit()
+	await frames()
+	var sc: TouchScroll = game.customize.scroll
+	var list_rect: Rect2 = sc.get_global_rect()
+	sc.scroll_vertical = 0
+	await frames()
+	var shown_before: String = Looks.shown[Cosmetics.PIECES]
+	var set_before: String = SaveData.piece_set
+	check("the list is long enough to scroll", sc._max_scroll() > 40.0, str(sc._max_scroll()))
+	check("its scroll bar is wide enough to grab with a thumb", sc.get_v_scroll_bar().get_combined_minimum_size().x >= 8.0, str(sc.get_v_scroll_bar().get_combined_minimum_size()))
+	var start := Vector2(list_rect.get_center().x, list_rect.end.y - 8)
+	await drag(start, start - Vector2(0, 60), 8, 60.0)
+	await frames(10)
+	check("dragging up (starting on a button) scrolls the list with the finger", sc.scroll_vertical >= mini(55, int(sc._max_scroll()) - 1), "%d of %d" % [sc.scroll_vertical, int(sc._max_scroll())])
+	check("and doesn't pick the look the drag started on", Looks.shown[Cosmetics.PIECES] == shown_before and SaveData.piece_set == set_before, Looks.shown[Cosmetics.PIECES])
+	check("the drag is over once the finger lifts", not sc.dragged)
+	var after_drag := sc.scroll_vertical
+	await drag(start - Vector2(0, 60), start, 8, 60.0)
+	await frames(10)
+	check("dragging down scrolls back", sc.scroll_vertical <= 2, str(sc.scroll_vertical))
+	sc.scroll_vertical = 0
+	await frames()
+	await drag(start, start - Vector2(0, 24), 3, 1400.0)
+	var released_at := sc.scroll_vertical
+	await frames(12)
+	check("a flick keeps the list gliding after the finger lifts", sc.scroll_vertical > released_at + 10, "%d -> %d" % [released_at, sc.scroll_vertical])
+	for i in 240:
+		await get_tree().process_frame
+		if sc.velocity == 0.0:
+			break
+	check("then it slows to a stop", sc.velocity == 0.0)
+	check("and never scrolls past the end", sc.scroll_vertical <= int(sc._max_scroll()) + 1)
+	sc.scroll_vertical = 0
+	await frames()
+	var outside := Vector2(list_rect.get_center().x, list_rect.position.y - 120)
+	await drag(outside, outside - Vector2(0, 60))
+	await frames(5)
+	check("a drag that starts outside the list doesn't scroll it", sc.scroll_vertical == 0)
+	var first := (game.customize.grid.get_child(1) as Control).get_global_rect().get_center()
+	await tap(first)
+	await frames()
+	check("a plain tap on a look still picks it", Looks.shown[Cosmetics.PIECES] == "bone_blood", Looks.shown[Cosmetics.PIECES])
+	# A real mouse (not a touch turned into a mouse) can drag the list too.
+	var xf: Transform2D = get_viewport().get_screen_transform()
+	var down := InputEventMouseButton.new()
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.pressed = true
+	down.position = xf * start
+	Input.parse_input_event(down)
+	for i in range(1, 7):
+		var mm := InputEventMouseMotion.new()
+		mm.position = xf * (start - Vector2(0, i * 10))
+		mm.button_mask = MOUSE_BUTTON_MASK_LEFT
+		Input.parse_input_event(mm)
+		Input.flush_buffered_events()
+		await get_tree().process_frame
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.pressed = false
+	release.position = xf * (start - Vector2(0, 60))
+	Input.parse_input_event(release)
+	Input.flush_buffered_events()
+	await frames(4)
+	check("a mouse drag scrolls it on desktop", sc.scroll_vertical >= 40, str(sc.scroll_vertical))
+	(game.customize.grid.get_child(0) as Control).grab_focus()
+	await frames(2)
+	sc.scroll_vertical = 0
+	await frames(2)
+	(game.customize.grid.get_child(8) as Control).grab_focus()
+	await frames(4)
+	check("moving keyboard focus to the last look scrolls it into view", sc.get_global_rect().grow(1).encloses((game.customize.grid.get_child(8) as Control).get_global_rect()), "%s in %s (scroll %d, focus %s)" % [(game.customize.grid.get_child(8) as Control).get_global_rect(), sc.get_global_rect(), sc.scroll_vertical, get_viewport().gui_get_focus_owner()])
+	game.customize.close()
+	game.start_run("king")
+	game.skip_countdown()
+	for r in range(1, 5):
+		game.board.set_lane(r, PLAIN)
+	game.player.place(5.0, 2)
+	game.best_row = 2
+	run(0.1)
 
 	print("Rotating mid-run")
 	await set_device(Vector2i(1170, 540))

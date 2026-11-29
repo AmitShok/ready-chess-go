@@ -84,6 +84,21 @@ expand_margin_top = 1.0
 expand_margin_right = 1.0
 expand_margin_bottom = 1.0
 
+[sub_resource type="StyleBoxFlat" id="sb_scroll"]
+content_margin_left = 4.0
+content_margin_right = 4.0
+bg_color = Color(0.1, 0.09, 0.11, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="sb_grabber"]
+content_margin_left = 4.0
+content_margin_right = 4.0
+bg_color = Color(0.62, 0.56, 0.46, 1)
+
+[sub_resource type="StyleBoxFlat" id="sb_grabber_hi"]
+content_margin_left = 4.0
+content_margin_right = 4.0
+bg_color = Color(0.9, 0.72, 0.4, 1)
+
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 16
@@ -118,3 +133,8 @@ Label/colors/font_shadow_color = Color(0, 0, 0, 0.85)
 Label/constants/shadow_offset_x = 1
 Label/constants/shadow_offset_y = 1
 PanelContainer/styles/panel = SubResource("sb_panel")
+VScrollBar/styles/scroll = SubResource("sb_scroll")
+VScrollBar/styles/scroll_focus = SubResource("sb_scroll")
+VScrollBar/styles/grabber = SubResource("sb_grabber")
+VScrollBar/styles/grabber_highlight = SubResource("sb_grabber_hi")
+VScrollBar/styles/grabber_pressed = SubResource("sb_grabber_hi")

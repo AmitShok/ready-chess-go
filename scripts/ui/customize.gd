@@ -15,7 +15,7 @@ const LOCK := "res://assets/textures/icon_lock.png"
 	Cosmetics.SKIES: $Panel/Box/Tabs/Sky as Button,
 }
 @onready var panel: PanelContainer = $Panel
-@onready var scroll: ScrollContainer = $Panel/Box/Scroll
+@onready var scroll: TouchScroll = $Panel/Box/Scroll
 @onready var grid: GridContainer = $Panel/Box/Scroll/Items
 @onready var item_name: Label = $Panel/Box/Name
 @onready var desc: Label = $Panel/Box/Desc
@@ -114,7 +114,10 @@ func show_category(cat: String) -> void:
 
 
 ## Shows item `i` on the board; equips it if it's been earned.
+## Ignored when the finger was scrolling the list rather than tapping.
 func pick(i: int) -> void:
+	if scroll.dragged:
+		return
 	var list := Cosmetics.items(category)
 	if i < 0 or i >= list.size():
 		return
