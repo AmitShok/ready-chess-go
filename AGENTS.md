@@ -3,7 +3,7 @@
 ## Workflow
 
 - Godot 4.7 (GL Compatibility). Run Godot only through `tools/godot.ps1` (it uses the Desktop copy of 4.7). Never stop other Godot processes: the owner's editor may be open.
-- After any change, run `powershell -File tools/run_tests.ps1` and keep both suites green. Tests use `--save-profile=<name>` and the Dummy audio driver; never write to the player's real save (`user://ready_chess_go.cfg`).
+- After any change, run `powershell -File tools/run_tests.ps1` and keep every suite green. Tests use `--save-profile=<name>` and the Dummy audio driver; never write to the player's real save (`user://ready_chess_go.cfg`).
 - When visuals change, re-render `docs/screenshots/` with `tests/capture.tscn` and look at them before calling the change done.
 - Keep `README.md` (pieces, lanes, controls, saves, structure) and `docs/VALIDATION.md` current in the same change.
 - Commit each finished, tested change with a descriptive message and push it to https://github.com/AmitShok/ready-chess-go.git (branch `main`, remote `origin`). Never force-push.
