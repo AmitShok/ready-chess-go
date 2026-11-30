@@ -7,7 +7,8 @@ signal settings_changed
 ## Progress was wiped or everything was unlocked: menus and looks must refresh.
 signal progress_changed
 
-const VERSION := 1
+## 2: brightness default raised from 1.0 to 1.6 (old saves are moved up).
+const VERSION := 2
 ## Best rank (on any piece) needed to unlock each piece.
 const UNLOCK_RANK := {"pawn": 0, "knight": 0, "king": 0, "bishop": 25, "rook": 50, "queen": 100}
 
@@ -22,10 +23,11 @@ var fullscreen := false
 var screen_shake := true
 var psx_filter := true
 ## Options > Brightness: a gamma lift on the final picture (1.0 = as designed).
-var brightness := 1.0
+var brightness := BRIGHTNESS_DEFAULT
 var muted := false          # M during play
+const BRIGHTNESS_DEFAULT := 1.6
 const BRIGHTNESS_MIN := 0.7
-const BRIGHTNESS_MAX := 1.8
+const BRIGHTNESS_MAX := 2.2
 var _applied_fullscreen := false   # the window starts windowed
 
 # Progress
@@ -38,6 +40,16 @@ var last_piece := "knight"
 var unlock_all := false
 ## Challenge counters (see Cosmetics.STAT_KEYS).
 var stats := {}
+
+# Coins and the shop (see Shop)
+var coins := 0               # the wallet
+var bought: Array[String] = []   # "piece:queen", "skies:void" ...: bought instead of earned
+var powerups := {}           # power-up id -> how many are owned (one of each is used per run)
+
+# Modes: the last choice on the game setup screen, and bests per mode.
+var shifting := false
+var hard := false
+var mode_best := {}          # "classic" / "shifting" / "classic_hard" / "shifting_hard", and "<mode>:<piece>"
 
 # Looks (see Cosmetics)
 var piece_set := "ivory_ebony"
@@ -100,26 +112,99 @@ func _setup_input() -> void:
 
 
 func is_unlocked(kind: String) -> bool:
-	return unlock_all or best_overall >= int(UNLOCK_RANK.get(kind, 0))
+	return unlock_all or bought.has("piece:" + kind) or best_overall >= int(UNLOCK_RANK.get(kind, 0))
+
+
+static func mode_key(is_shifting: bool, is_hard: bool) -> String:
+	return ("shifting" if is_shifting else "classic") + ("_hard" if is_hard else "")
+
+
+## Best rank in a mode, overall or with one starting piece.
+func best_in(mode: String, kind: String = "") -> int:
+	return int(mode_best.get(mode if kind == "" else "%s:%s" % [mode, kind], 0))
+
+
+# --- The shop ------------------------------------------------------------------------
+
+## Pays `price` coins if there are enough. Returns true if paid.
+func spend(price: int) -> bool:
+	if price <= 0 or coins < price:
+		return false
+	coins -= price
+	return true
+
+
+## Buys a locked look (equips it too). Returns true if bought.
+func buy_look(category: String, id: String) -> bool:
+	var it := Cosmetics.find(category, id)
+	if it.is_empty() or Cosmetics.is_unlocked(it) or not spend(int(it.get("price", 0))):
+		return false
+	bought.append(Cosmetics.buy_key(it))
+	save()
+	equip(category, id)
+	progress_changed.emit()
+	return true
+
+
+## Buys a piece before its rank is reached. Returns true if bought.
+func buy_piece(kind: String) -> bool:
+	if is_unlocked(kind) or not Shop.PIECE_PRICES.has(kind) or not spend(int(Shop.PIECE_PRICES[kind])):
+		return false
+	bought.append("piece:" + kind)
+	save()
+	progress_changed.emit()
+	return true
+
+
+## Buys one more of a power-up. Returns true if bought.
+func buy_powerup(id: String) -> bool:
+	var p := Shop.powerup(id)
+	if p.is_empty() or not spend(int(p.price)):
+		return false
+	powerups[id] = int(powerups.get(id, 0)) + 1
+	save()
+	return true
+
+
+## Takes one of each owned power-up for the run that is starting.
+func use_powerups() -> Dictionary:
+	var active := {}
+	for id in Shop.powerup_ids():
+		if int(powerups.get(id, 0)) > 0:
+			powerups[id] = int(powerups[id]) - 1
+			if int(powerups[id]) <= 0:
+				powerups.erase(id)
+			active[id] = true
+	if not active.is_empty():
+		save()
+	return active
 
 
 func best_for(kind: String) -> int:
 	return int(best.get(kind, 0))
 
 
-## Records a finished run and its challenge counters (e.g. {"promotions": 1}).
-## Returns {new_best: bool, unlocked: Array[String]}: the display names of
-## pieces and looks this run earned.
-func record_run(kind: String, rank: int, run_stats: Dictionary = {}) -> Dictionary:
+## Records a finished run and its challenge counters (e.g. {"promotions": 1}),
+## banking any coins it collected. `mode` is a mode_key(). Per-piece bests (and
+## the challenges that use them) count Classic runs; every mode keeps its own
+## bests in mode_best. Returns {new_best: bool, unlocked: Array[String]}: whether
+## this beat the best for this mode and piece, and what the run earned.
+func record_run(kind: String, rank: int, run_stats: Dictionary = {}, mode: String = "classic") -> Dictionary:
 	var before := Cosmetics.unlocked_names()
 	for k in run_stats:
 		if k in Cosmetics.STAT_KEYS:
 			stats[k] = int(stats.get(k, 0)) + int(run_stats[k])
+	coins += maxi(0, int(run_stats.get("coins", 0)))
+	var piece_key := "%s:%s" % [mode, kind]
+	var new_mode_best := rank > best_in(mode, kind)
+	if new_mode_best:
+		mode_best[piece_key] = rank
+	mode_best[mode] = maxi(best_in(mode), rank)
 	runs += 1
 	total_ranks += rank
 	last_piece = kind
-	var new_best := rank > best_for(kind)
-	if new_best:
+	var new_best := new_mode_best
+	if mode == "classic" and rank > best_for(kind):
 		best[kind] = rank
 	best_overall = maxi(best_overall, rank)
 	var unlocked: Array[String] = []
@@ -137,8 +222,8 @@ func unlock_everything() -> void:
 	progress_changed.emit()
 
 
-## Options > RESET PROGRESS: bests, runs, challenge counters, unlocks and
-## looks go back to a new game. Settings (volumes, brightness...) are kept.
+## Options > RESET PROGRESS: bests, runs, challenge counters, unlocks, coins,
+## purchases, power-ups and looks go back to a new game. Settings (volumes, brightness...) are kept.
 func reset_progress() -> void:
 	best = {}
 	best_overall = 0
@@ -147,6 +232,12 @@ func reset_progress() -> void:
 	stats = {}
 	unlock_all = false
 	last_piece = "knight"
+	coins = 0
+	bought = []
+	powerups = {}
+	mode_best = {}
+	shifting = false
+	hard = false
 	piece_set = Cosmetics.default_id(Cosmetics.PIECES)
 	board_theme = Cosmetics.default_id(Cosmetics.BOARDS)
 	background = Cosmetics.default_id(Cosmetics.SKIES)
@@ -217,6 +308,12 @@ func save() -> void:
 	cfg.set_value("progress", "last_piece", last_piece)
 	cfg.set_value("progress", "unlock_all", unlock_all)
 	cfg.set_value("progress", "stats", stats)
+	cfg.set_value("progress", "coins", coins)
+	cfg.set_value("progress", "bought", bought)
+	cfg.set_value("progress", "powerups", powerups)
+	cfg.set_value("progress", "mode_best", mode_best)
+	cfg.set_value("progress", "shifting", shifting)
+	cfg.set_value("progress", "hard", hard)
 	cfg.set_value("looks", "piece_set", piece_set)
 	cfg.set_value("looks", "board_theme", board_theme)
 	cfg.set_value("looks", "background", background)
@@ -309,7 +406,11 @@ func _read(cfg: ConfigFile) -> void:
 	screen_shake = _flag(cfg.get_value("settings", "screen_shake", screen_shake), screen_shake)
 	psx_filter = _flag(cfg.get_value("settings", "psx_filter", psx_filter), psx_filter)
 	var b: Variant = cfg.get_value("settings", "brightness", brightness)
-	brightness = clampf(float(b), BRIGHTNESS_MIN, BRIGHTNESS_MAX) if (b is float or b is int) else 1.0
+	brightness = clampf(float(b), BRIGHTNESS_MIN, BRIGHTNESS_MAX) if (b is float or b is int) else BRIGHTNESS_DEFAULT
+	# Saves from before version 2 kept the old 1.0 default: move them to the new one.
+	var version: Variant = cfg.get_value("meta", "version", 1)
+	if (version is int or version is float) and int(version) < 2 and is_equal_approx(brightness, 1.0):
+		brightness = BRIGHTNESS_DEFAULT
 	best = {}
 	var saved_best: Variant = cfg.get_value("progress", "best", {})
 	if saved_best is Dictionary:
@@ -332,10 +433,48 @@ func _read(cfg: ConfigFile) -> void:
 			var n := _count((saved_stats as Dictionary).get(k, 0))
 			if n > 0:
 				stats[k] = n
+	coins = _count(cfg.get_value("progress", "coins", 0))
+	bought = []
+	var saved_bought: Variant = cfg.get_value("progress", "bought", [])
+	if saved_bought is Array:
+		for k in saved_bought:
+			if k is String and _valid_purchase(k) and not bought.has(k):
+				bought.append(k)
+	powerups = {}
+	var saved_powerups: Variant = cfg.get_value("progress", "powerups", {})
+	if saved_powerups is Dictionary:
+		for id in Shop.powerup_ids():
+			var n := _count((saved_powerups as Dictionary).get(id, 0))
+			if n > 0:
+				powerups[id] = n
+	mode_best = {}
+	var saved_modes: Variant = cfg.get_value("progress", "mode_best", {})
+	if saved_modes is Dictionary:
+		for k in saved_modes:
+			var n := _count(saved_modes[k])
+			if k is String and _valid_mode_key(k) and n > 0:
+				mode_best[k] = n
+	shifting = _flag(cfg.get_value("progress", "shifting", false), false)
+	hard = _flag(cfg.get_value("progress", "hard", false), false)
 	# A look is only kept if it still exists and is still earned.
 	piece_set = _look(Cosmetics.PIECES, cfg.get_value("looks", "piece_set", ""))
 	board_theme = _look(Cosmetics.BOARDS, cfg.get_value("looks", "board_theme", ""))
 	background = _look(Cosmetics.SKIES, cfg.get_value("looks", "background", ""))
+
+
+func _valid_purchase(k: String) -> bool:
+	if k.begins_with("piece:"):
+		return Shop.PIECE_PRICES.has(k.trim_prefix("piece:"))
+	var parts := k.split(":")
+	return parts.size() == 2 and parts[0] in Cosmetics.CATEGORIES and not Cosmetics.find(parts[0], parts[1]).is_empty()
+
+
+func _valid_mode_key(k: String) -> bool:
+	var parts := k.split(":")
+	var modes := ["classic", "shifting", "classic_hard", "shifting_hard"]
+	if parts.size() == 1:
+		return parts[0] in modes
+	return parts.size() == 2 and parts[0] in modes and parts[1] in ChessMoves.KINDS
 
 
 func _look(category: String, v: Variant) -> String:

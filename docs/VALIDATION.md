@@ -1,6 +1,6 @@
 # Validation: 29 November 2026
 
-Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compatibility renderer on an NVIDIA RTX 5060 Laptop GPU. All five suites run with `powershell -File tools/run_tests.ps1`. Every test uses an isolated save profile (`--save-profile=<name>`, writing `user://test_<name>.cfg`) and the Dummy audio driver, so the player's own save is never touched.
+Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compatibility renderer on an NVIDIA RTX 5060 Laptop GPU. All six suites run with `powershell -File tools/run_tests.ps1`. Every test uses an isolated save profile (`--save-profile=<name>`, writing `user://test_<name>.cfg`) and the Dummy audio driver, so the player's own save is never touched.
 
 ## Rules and board generator: 34 / 34 passed
 
@@ -13,10 +13,11 @@ Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compat
 - **Aiming:** the knight's default advance is a long forward L, the king's is straight ahead; the arrow-key cursor picks the expected squares; squares are named in chess notation.
 - **Generator:** same seed, same board (400 ranks); first four ranks plain; rank 0 empty; all four lane types appear; never more than 4 obstacles on a rank; every patrol has movers; every abyss has at least two slabs; difficulty runs 0 to 1.
 
-## Gameplay: 53 / 53 passed
+## Gameplay: 56 / 56 passed
 
 `tests/gameplay_test.tscn` instantiates the real `scenes/game.tscn` and steps it at 60 fps on hand-built ranks.
 
+- **Main menu:** no piece buttons; PLAY opens the game setup screen (where locked pieces show what earns them); BACK returns.
 - **Title and countdown:** opens on the title; locked pieces show their unlock rank; PLAY starts READY, CHESS, GO! in order, then play.
 - **Moving:** start on e1; the camera waits for the first move; the king has 5 moves on rank 0; illegal moves and moves mid-hop are refused; landing updates the rank, score and square name; a column blocks a square but not its diagonal.
 - **Patrols:** landing on a rook is a capture; the game over panel names the cause and rank; an empty patrol square is safe until a rook slides into you.
@@ -29,7 +30,7 @@ Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compat
 - **Mouse:** clicking a projected square picks that move; clicking empty sky picks nothing.
 - **Records:** a finished run is recorded, rank 25 unlocks the bishop (not the rook), the panel announces it, and it's on disk in the isolated test file.
 
-## Saving and loading: 50 / 50 passed
+## Saving and loading: 62 / 62 passed
 
 `tests/save_test.tscn` saves, then reads the file back with a second, separate SaveData (what the next launch would see).
 
@@ -38,6 +39,20 @@ Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compat
 - **Browser copy (web):** with the save file and backup gone, the localStorage copy brings progress back; a newer browser copy beats an older file, and a newer file beats an older browser copy.
 - **Bad values:** volumes and brightness are clamped, wrong types keep their defaults, unknown pieces and negative bests are dropped, the overall best is never below a piece's best, counters can't go negative, an unknown last piece falls back to the knight; bad challenge counters are dropped; an unknown look, or one the file hasn't earned, falls back to the default.
 - **From the game:** an options change is saved at once (no need to press BACK); toggles too; mute is remembered; the chosen piece is saved as the run starts; restarting, resigning and closing the window mid-run all record the run's best rank; a run with no moves isn't counted; a checkmate is recorded once, not again when you play on.
+
+## Modes, coins and the shop: 48 / 48 passed
+
+`tests/modes_test.tscn` plays the new features on the real game scene.
+
+- **Look:** brightness defaults near the top of its range; the black pieces have a rim light, your piece doesn't.
+- **Menus:** the main menu is a column of buttons; PLAY opens setup; Classic/Shifting are exclusive and Hard toggles on either; START begins the run with the chosen piece and modes, and the choice is remembered.
+- **Shifting:** the HUD announces a different next piece; after 3 moves you're still the same piece; on the 4th you become the announced one and a new one is announced.
+- **Hard:** only the cursor is shown; an illegal move is refused, pulls the Hand a rank closer and warns ILLEGAL MOVE; the cursor stays where you tried and moves freely; a legal move works; clicking finds any square.
+- **Coins:** landing picks a coin up (HUD counts it); a gem is worth 5; coins are banked at the end of the run; the generator scatters coins and the odd gem.
+- **Shop:** can't buy without enough coins; power-ups and a piece can be bought, and a bought piece shows as owned.
+- **Power-ups in play:** one of each is used per run and shown on the HUD; Lucky Coin doubles coins; Hourglass slows the creep; Second Chance revives you on a safe plain rank, untouchable for a moment, once; the checkmate panel shows the mode and coins.
+- **Bests per mode:** a Shifting + Hard run records its own best but not the Classic per-piece best.
+- **Buying looks:** a locked look offers BUY; buying unlocks and equips it; without enough coins nothing happens.
 
 ## Customization and challenges: 54 / 54 passed
 
@@ -51,7 +66,7 @@ Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compat
 - **Options:** both buttons ask first with NO focused; NO changes nothing; YES unlocks (button becomes ALL UNLOCKED, title shows every piece) or resets (locks return, default looks back on the board).
 - **In play:** crossing a patrol, an abyss and a Queen's Line counts each, a promotion counts, and how a run ends counts.
 
-## Phones, tablets and touch: 102 / 102 passed
+## Phones, tablets and touch: 112 / 112 passed
 
 `tests/view_test.tscn` resizes the window to real device shapes (headless Godot supports this) and drives the real scene.
 
@@ -90,6 +105,8 @@ Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compat
 Customization (added later): the Customize screen in all three tabs and six full looks in play (`customize_*.png`, `look_*.png`) were reviewed. Fixes from that review: the item buttons were widened (GOLD & OBSIDIAN was clipped), and Starlight was brightened with a denser starfield (it read as a near-black piece).
 
 Phones (added later): portrait and landscape phone screenshots (`portrait_*.png`, `phone_landscape_*.png`) were reviewed. Fixes from that review and the view test: the title tagline now wraps in portrait, the Customize tabs and list were narrowed to fit a 270-pixel-wide screen, the portrait list gets the spare height and scrolls to the picked look.
+
+Modes, coins and shop (added later): the new main menu, setup, shop, coins in play, Shifting and Hard were reviewed in screenshots, in landscape and portrait. Fixes from that review: coins and gems were enlarged to read on phones, and the Hard mode hint no longer says "marked square".
 
 ## Known limits
 

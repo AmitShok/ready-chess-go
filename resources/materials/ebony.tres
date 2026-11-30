@@ -14,3 +14,5 @@ shader_parameter/effect = null
 shader_parameter/effect_color = null
 shader_parameter/effect_speed = null
 shader_parameter/effect_strength = null
+shader_parameter/rim_color = null
+shader_parameter/rim_power = null

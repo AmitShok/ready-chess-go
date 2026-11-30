@@ -4,7 +4,7 @@
 //   - a cold, slightly drained grade and a heavy vignette for the gloom
 //   - `danger` bleeds red in from the edges while the Hand closes in
 //   - `flash` fills the screen with a colour for a moment (captures, promotions)
-//   - `brightness` is the player's Options setting: a gamma lift (1 = as designed), so the
+//   - `brightness` is the player's Options setting: a gamma lift (default 1.6), so the
 //     shadows open up without washing out the blacks of the fog
 // The viewport is 480 x 270, so every FRAGCOORD here is one console pixel.
 shader_type canvas_item;
@@ -18,7 +18,7 @@ uniform float vignette : hint_range(0.0, 2.0) = 0.9;
 uniform float danger : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 flash : source_color = vec4(0.0);
 uniform bool enabled = true;
-uniform float brightness : hint_range(0.5, 2.0) = 1.0;
+uniform float brightness : hint_range(0.5, 2.5) = 1.6;
 
 float bayer2(vec2 a) {
 	a = floor(a);

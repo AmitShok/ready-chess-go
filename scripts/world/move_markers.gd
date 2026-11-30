@@ -23,6 +23,22 @@ func clear() -> void:
 		m.visible = false
 
 
+## Hard mode: only the square being aimed at, with no hint of whether it's legal.
+func show_aim(x: float, row: int, board: Board) -> void:
+	clear()
+	if x < -0.5 or x > ChessMoves.FILES - 0.5 or row < 0:
+		return
+	var y := 0.025
+	var lane := board.lane(row)
+	if lane and lane.is_void():
+		var p := lane.platform_at(x)
+		y = Lane.platform_y(p) + 0.025 if not p.is_empty() else -0.05
+	var mark := _marks[0]
+	mark.material_override = Kit.mat("marker_cursor")
+	mark.position = Vector3(Kit.file_x(x), y, -row)
+	mark.visible = true
+
+
 func show_moves(moves: Array[Dictionary], cursor: int, board: Board) -> void:
 	for i in POOL:
 		var mark := _marks[i]

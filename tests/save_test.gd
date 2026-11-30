@@ -7,7 +7,7 @@ extends Node
 const DT := 1.0 / 60.0
 const PLAIN := {"type": "rank", "obstacles": [], "promo": -1, "deco": []}
 const SETTINGS := ["master_volume", "sfx_volume", "ambience_volume", "music_volume", "muted", "fullscreen", "screen_shake", "psx_filter", "brightness"]
-const PROGRESS := ["best", "best_overall", "runs", "total_ranks", "last_piece", "unlock_all", "stats", "piece_set", "board_theme", "background"]
+const PROGRESS := ["best", "best_overall", "runs", "total_ranks", "last_piece", "unlock_all", "stats", "piece_set", "board_theme", "background", "coins", "bought", "powerups", "mode_best", "shifting", "hard"]
 
 var passed := 0
 var failed := 0
@@ -34,6 +34,8 @@ func reader() -> Node:
 func same(a: Variant, b: Variant) -> bool:
 	if a is float or b is float:
 		return is_equal_approx(float(a), float(b))
+	if a is Array and b is Array:
+		return str(a) == str(b)   # a typed and a plain array with the same items
 	return var_to_str(a) == var_to_str(b)
 
 
@@ -83,13 +85,20 @@ func _ready() -> void:
 	SaveData.piece_set = "infernal"
 	SaveData.board_theme = "walnut"
 	SaveData.background = "void"
+	SaveData.coins = 345
+	SaveData.bought.assign(["piece:rook", "skies:snowfall"])
+	SaveData.powerups = {"hourglass": 2, "lucky": 1}
+	SaveData.mode_best = {"shifting": 17, "shifting:pawn": 9, "classic_hard": 4}
+	SaveData.shifting = true
+	SaveData.hard = true
 	SaveData.save()
 	var r := reader()
 	for n in SETTINGS + PROGRESS:
 		check("%s is saved and loaded" % n, same(r.get(n), SaveData.get(n)), "%s vs %s" % [r.get(n), SaveData.get(n)])
 	check("unlocks come back with the progress (everything, as UNLOCK EVERYTHING was on)", r.is_unlocked("queen") and Cosmetics.is_unlocked(Cosmetics.find(Cosmetics.PIECES, "starlight"), r))
 	r.unlock_all = false
-	check("and without it, rank 33 earns the bishop but not the rook", r.is_unlocked("bishop") and not r.is_unlocked("rook"))
+	r.bought.clear()
+	check("and without it (or the rook bought), rank 33 earns the bishop but not the rook", r.is_unlocked("bishop") and not r.is_unlocked("rook"))
 	r.free()
 	check("no temporary file is left behind", not FileAccess.file_exists(SaveData.path + ".tmp"))
 
@@ -110,7 +119,7 @@ func _ready() -> void:
 	r.free()
 	wipe()
 	r = reader()
-	check("with no save at all, the game starts fresh", r.runs == 0 and r.best.is_empty() and same(r.brightness, 1.0) and r.last_piece == "knight")
+	check("with no save at all, the game starts fresh", r.runs == 0 and r.best.is_empty() and same(r.brightness, SaveData.BRIGHTNESS_DEFAULT) and r.last_piece == "knight")
 	r.free()
 
 	print("Browser copy (web builds)")
@@ -148,6 +157,21 @@ func _ready() -> void:
 	SaveData.fake_web_store = false
 	wipe()
 
+	print("Upgrading old saves")
+	var v1 := ConfigFile.new()
+	v1.set_value("meta", "version", 1)
+	v1.set_value("settings", "brightness", 1.0)
+	v1.save(SaveData.path)
+	r = reader()
+	check("a version 1 save at the old default brightness moves to the new default", same(r.brightness, SaveData.BRIGHTNESS_DEFAULT), str(r.brightness))
+	r.free()
+	v1.set_value("settings", "brightness", 0.8)
+	v1.save(SaveData.path)
+	r = reader()
+	check("but a brightness the player chose is kept", same(r.brightness, 0.8))
+	r.free()
+	wipe()
+
 	print("Bad values are cleaned on load")
 	var bad := ConfigFile.new()
 	bad.set_value("meta", "version", 1)
@@ -163,6 +187,10 @@ func _ready() -> void:
 	bad.set_value("looks", "piece_set", "no_such_set")
 	bad.set_value("looks", "board_theme", "gilded")
 	bad.set_value("looks", "background", 42)
+	bad.set_value("progress", "coins", -50)
+	bad.set_value("progress", "bought", ["piece:rook", "piece:dragon", "skies:nowhere", 7, "piece:rook"])
+	bad.set_value("progress", "powerups", {"hourglass": 3, "jetpack": 2, "lucky": -1})
+	bad.set_value("progress", "mode_best", {"shifting": 8, "speedrun": 99, "classic:dragon": 3, "classic_hard:king": 5})
 	bad.save(SaveData.path)
 	r = reader()
 	check("volumes are clamped to 0..1", same(r.master_volume, 1.0))
@@ -175,6 +203,10 @@ func _ready() -> void:
 	check("bad challenge counters are dropped", same(r.stats, {"crossed_queen": 4}), str(r.stats))
 	check("an unknown look falls back to the default", r.piece_set == "ivory_ebony" and r.background == "crypt")
 	check("a look that isn't earned (yet) falls back to the default", r.board_theme == "crypt")
+	check("the wallet can't go negative", r.coins == 0)
+	check("unknown or repeated purchases are dropped", same(r.bought, ["piece:rook"]), str(r.bought))
+	check("unknown power-ups and negative counts are dropped", same(r.powerups, {"hourglass": 3}), str(r.powerups))
+	check("unknown modes and pieces are dropped from the mode bests", same(r.mode_best, {"shifting": 8, "classic_hard:king": 5}), str(r.mode_best))
 	r.free()
 	wipe()
 

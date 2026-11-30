@@ -43,7 +43,7 @@ func unlocked_count(cat: String) -> int:
 
 
 func _ready() -> void:
-	SaveData.brightness = 1.0
+	SaveData.brightness = SaveData.BRIGHTNESS_DEFAULT
 	SaveData.reset_progress()
 
 	print("Catalog")
@@ -114,7 +114,7 @@ func _ready() -> void:
 	check("and wipes bests, runs and counters", SaveData.best_overall == 0 and SaveData.runs == 0 and SaveData.stats.is_empty())
 	check("and puts the default looks back", SaveData.piece_set == "ivory_ebony" and SaveData.board_theme == "crypt" and SaveData.background == "crypt")
 	check("but keeps the settings", is_equal_approx(SaveData.brightness, 1.3))
-	SaveData.brightness = 1.0
+	SaveData.brightness = SaveData.BRIGHTNESS_DEFAULT
 	SaveData.save()
 
 	game = load("res://scenes/game.tscn").instantiate()
@@ -192,7 +192,8 @@ func _ready() -> void:
 	game.options.unlock_button.pressed.emit()
 	game.options.answer(true)
 	check("YES unlocks everything", SaveData.unlock_all and game.options.unlock_button.disabled and game.options.unlock_button.text == "ALL UNLOCKED")
-	check("and the title shows every piece", (game.title.buttons["queen"] as Button).text == "QUEEN")
+	game.setup.refresh()
+	check("and the setup screen shows every piece", (game.setup.buttons["queen"] as Button).text == "QUEEN")
 	game.options.close()
 	game.title.customize_requested.emit()
 	game.customize.pick(8)
@@ -203,7 +204,8 @@ func _ready() -> void:
 	check("RESET PROGRESS asks first", game.options.confirm.visible and game.options.question.text.begins_with("RESET ALL PROGRESS"))
 	game.options.answer(true)
 	check("YES resets: locked again and default looks back on the board", not SaveData.unlock_all and SaveData.piece_set == "ivory_ebony" and Looks.shown[Cosmetics.PIECES] == "ivory_ebony")
-	check("the title locks the queen again", (game.title.buttons["queen"] as Button).text == "RANK 100")
+	game.setup.refresh()
+	check("the setup screen locks the queen again", (game.setup.buttons["queen"] as Button).text == "RANK 100")
 	check("the unlock button is offered again", not game.options.unlock_button.disabled)
 	game.options.close()
 

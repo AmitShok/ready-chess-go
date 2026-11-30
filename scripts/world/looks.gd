@@ -45,6 +45,7 @@ static func _paint(mat: ShaderMaterial, look: Dictionary) -> void:
 	mat.set_shader_parameter("effect_color", look.get("effect_color", Color.WHITE))
 	mat.set_shader_parameter("effect_speed", float(look.get("effect_speed", 1.0)))
 	mat.set_shader_parameter("effect_strength", float(look.get("effect_strength", 1.0)))
+	mat.set_shader_parameter("rim_color", look.get("rim", Color.BLACK))
 
 
 static func _board(it: Dictionary) -> void:

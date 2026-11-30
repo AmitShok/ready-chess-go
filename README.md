@@ -26,10 +26,12 @@ A bell rings: *READY... CHESS... GO!* You are a single ivory piece at the bottom
 
 ## How to play
 
+The main menu is **PLAY**, **CUSTOMIZE**, **SHOP**, **OPTIONS** and **QUIT**, with your coins and best rank underneath. **PLAY** opens the game setup screen: pick a mode (**CLASSIC** or **SHIFTING**, with **HARD** on or off) and your starting piece, then **START**. It shows your best for that exact mode and piece. After a checkmate, **PLAY AGAIN** repeats the same setup and **CHANGE GAME** goes back to it.
+
 | Control | Action |
 | --- | --- |
 | **Mouse** | Click any marked square to move there (hovering aims) |
-| **Arrows / WASD** | Move the aim between legal squares |
+| **Arrows / WASD** | Move the aim between legal squares (in Hard mode: one square at a time, anywhere) |
 | **Space / Enter** | Move to the aimed square (gold brackets). With no aim it advances one rank |
 | **Esc / P** | Pause (Esc also backs out of menus) |
 | **R** | Restart the run |
@@ -38,6 +40,33 @@ A bell rings: *READY... CHESS... GO!* You are a single ivory piece at the bottom
 | **Touchscreen** | Tap a marked square to move there; the **II** button (top right) pauses |
 
 Every legal square is outlined. A **red** outline over the abyss means there's no slab there *right now*: you can still jump, and you'd better time it.
+
+## Modes
+
+| Mode | What changes |
+| --- | --- |
+| **Classic** | You stay the piece you chose. |
+| **Shifting** | Every 4 moves your piece turns into a different one. The HUD announces the next piece in advance (**SHIFT IN 2 > ROOK**) so you can plan for it. |
+| **Hard** (add to either) | Nothing is marked. Aim anywhere and move. If your piece can't legally reach that square, it's an **ILLEGAL MOVE**: the screen flashes red and the Hand lurches a rank closer. |
+
+Each mode keeps its own bests, for every starting piece. The per-piece bests that some challenges use count Classic runs.
+
+## Coins and the shop
+
+Coins lie on some squares, mostly on plain ranks but sometimes on patrol ranks and the Queen's Line, where grabbing them is a risk. Land on one to pick it up. A rare red **gem** is worth 5. Your coins are banked when the run ends (restarting or resigning counts too).
+
+**SHOP** (main menu):
+
+| Item | Price | What it does |
+| --- | --- | --- |
+| Second Chance | 40 | The first time you're taken, you rise again on a safe square a little way back, untouchable for 2 seconds |
+| Hourglass | 25 | The Hand creeps 40% slower for the whole run |
+| Lucky Coin | 20 | Every coin and gem is worth double for the run |
+| Bishop / Rook / Queen | 150 / 300 / 500 | Play the piece now instead of reaching rank 25 / 50 / 100 first |
+
+You can own several of each power-up. One of each owned power-up is used up automatically at the start of your next run, and the HUD shows which are active.
+
+Every locked look in **Customize** also has a **BUY** button (50 to 350 coins) as an alternative to its challenge.
 
 ## Play in the browser (itch.io)
 
@@ -170,6 +199,10 @@ A hazard rank counts as *crossed* once you've moved past it. Every run counts to
 
 | | |
 | --- | --- |
+| <img src="docs/screenshots/setup.png" width="420"> | <img src="docs/screenshots/shop.png" width="420"> |
+| *Game setup: mode and piece* | *The shop* |
+| <img src="docs/screenshots/coins.png" width="420"> | <img src="docs/screenshots/hard_illegal.png" width="420"> |
+| *Coins and a gem on the board* | *Hard mode: an illegal move* |
 | <img src="docs/screenshots/title.png" width="420"> | <img src="docs/screenshots/patrol.png" width="420"> |
 | *Title: pick your piece* | *A knight's legal moves among the patrols* |
 | <img src="docs/screenshots/promotion.png" width="420"> | <img src="docs/screenshots/queen_charge.png" width="420"> |
@@ -188,7 +221,8 @@ Everything is rendered at **480 x 270** and scaled up with whole-pixel steps, th
 - **Per-vertex lighting** (Gouraud) and nearest-neighbour 32 x 32 pixel textures.
 - **Low colour depth and ordered dithering:** a whole-screen pass crushes colour to a few levels per channel and hides the banding with a 4 x 4 Bayer pattern, like the PS1's dither hardware. It can be switched off in Options.
 - **Gloom:** thick exponential fog, a cold drained grade, a heavy vignette, a dim moon, warm candle and lantern light, and red eyes that shine through the fog.
-- **Brightness:** too dark on your screen? **Options > Brightness** (0.7 to 1.8, default 1.0) lifts the shadows with a gamma curve, so dark pieces and scenery open up while the fog stays black. It's saved with your settings.
+- **Brightness:** **Options > Brightness** (0.7 to 2.2, default 1.6) lifts the shadows with a gamma curve, so dark pieces and scenery open up while the fog stays black. It's saved with your settings, and saves from before the change were moved up to the new default.
+- **Enemy contrast:** the black pieces have a rim light, a glow around their silhouettes (blood red by default, a matching colour in each piece set), so they stand out from both light and dark squares.
 
 | Default brightness | Brightness 1.6 |
 | --- | --- |
@@ -205,9 +239,10 @@ Everything is kept in `user://ready_chess_go.cfg` (on Windows: `%APPDATA%\Godot\
 | Saved | When |
 | --- | --- |
 | **Settings:** brightness, master / effects / ambience / music volume, mute (M), fullscreen, screen shake, PS1 dither filter | The moment you change one |
-| **Progress:** best rank for each piece, overall best, runs played, total ranks climbed, challenge counters, UNLOCK EVERYTHING | When a run ends: checkmate, restart (R), resign, or closing the window mid-run |
+| **Progress:** best rank for each piece, bests per mode, overall best, runs played, total ranks climbed, challenge counters, coins, UNLOCK EVERYTHING | When a run ends: checkmate, restart (R), resign, or closing the window mid-run |
+| **Shop:** things bought (pieces, looks), power-ups owned | The moment you buy one (power-ups also when a run uses them) |
 | **Looks:** equipped piece set, board and sky | The moment you pick one in Customize |
-| **Last piece played** | As soon as you start a run, so the title screen picks it next time |
+| **Last piece and modes played** | As soon as you start a run, so the setup screen picks them next time |
 
 - **Safe writes:** each save goes to a temporary file first, the previous save is kept as `ready_chess_go.cfg.bak`, and only then is the new one swapped in. If the save is ever missing or damaged, the game loads the backup.
 - **Checked on load:** out-of-range or wrong-type values (from a hand-edited or damaged file) are clamped or reset, so a bad file can't break the game.
@@ -219,17 +254,19 @@ Everything is kept in `user://ready_chess_go.cfg` (on Windows: `%APPDATA%\Godot\
 assets/       textures (PNG), models (.res meshes), audio (WAV), fonts, source (.aseprite masters)
 docs/         DESIGN.md, VALIDATION.md, screenshots/
 resources/    PSX materials (.tres), UI theme
-scenes/       game.tscn (the whole game: world, HUD, title, options, pause, game over)
+scenes/       game.tscn (the world, HUD and most menus), ui/setup.tscn, ui/shop.tscn
 scripts/
   autoload/   save_data.gd (settings, records, input map), sfx.gd (audio)
-  core/       chess_moves.gd (the rules), lane_gen.gd (seeded board generator),
-              cosmetics.gd (every unlockable look and its challenge)
+  core/       chess_moves.gd (the rules), lane_gen.gd (seeded board generator, coins),
+              cosmetics.gd (every unlockable look, its challenge and price), shop.gd (power-ups, piece prices)
   world/      board, lane, player_piece, piece_model, the_hand, move_markers, kit,
               looks.gd (puts a set / board / sky on the world), atmosphere.gd (particles)
-  ui/         hud, title, customize, options, pause_menu, game_over
+  ui/         hud, title (main menu), setup (mode + piece), shop_menu, customize, options,
+              pause_menu, game_over, touch_scroll
   game.gd     the run: states, camera creep, moves, deaths
 shaders/      psx_lit, psx_unlit, psx_glow, psx_decal, psx_screen, psx_piece (set effects)
-tests/        rules_test, gameplay_test, save_test, customize_test, view_test (phones, tablets,
+tests/        rules_test, gameplay_test, save_test, customize_test, modes_test (modes, coins, shop),
+              view_test (phones, tablets,
               orientation, touch), capture (screenshots, desktop and phone)
 web/          shell.html (the web page around the game)
 tools/        build_art.ps1 + art_*.lua (Aseprite; art_themes.lua makes the boards), build_models.gd, build_sfx.gd,
@@ -253,7 +290,7 @@ That runs, in order: the Aseprite Lua scripts (`tools/art_*.lua`, each keeps an 
 powershell -File tools/run_tests.ps1
 ```
 
-Five headless suites, each with its own isolated save profile and silent audio: the rules and board generator (34 checks), full gameplay on the real scene (52 checks), saving and loading (47 checks), customization and challenges (54 checks), and phones, tablets, touch and Hebrew phones (102 checks). A suite fails on any failed check, any script error, or if it never reports a result. See [docs/VALIDATION.md](docs/VALIDATION.md). Screenshots are re-rendered with:
+Six headless suites, each with its own isolated save profile and silent audio: the rules and board generator (34 checks), full gameplay on the real scene (56), saving and loading (62), customization and challenges (54), modes, coins and the shop (48), and phones, tablets, touch and Hebrew phones (112). 366 checks in all. A suite fails on any failed check, any script error, or if it never reports a result. See [docs/VALIDATION.md](docs/VALIDATION.md). Screenshots are re-rendered with:
 
 ```powershell
 powershell -File tools/godot.ps1 --audio-driver Dummy res://tests/capture.tscn -- --save-profile=capture

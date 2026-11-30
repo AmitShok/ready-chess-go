@@ -232,6 +232,15 @@ func _build_meshes() -> void:
 	m.box(Vector3.ZERO, Vector3.ONE)
 	_save(m.commit(), "mote")
 
+	# Coins (a thick gold disc, stood upright and spun by the lane) and the rarer red gem.
+	m = MB.new()
+	m.lathe(_p([[0, -0.035], [0.17, -0.035], [0.2, -0.015], [0.2, 0.015], [0.17, 0.035], [0, 0.035]]), 10)
+	m.lathe(_p([[0, 0.035], [0.07, 0.035], [0.05, 0.05], [0, 0.05]]), 5)
+	_save(m.commit(), "coin")
+	m = MB.new()
+	m.lathe(_p([[0, -0.17], [0.13, 0.0], [0.1, 0.05], [0, 0.08]]), 6)
+	_save(m.commit(), "gem")
+
 	# The black pieces' eyes.
 	m = MB.new()
 	m.box(Vector3.ZERO, Vector3(0.09, 0.05, 0.03))
@@ -367,6 +376,7 @@ func _build_materials() -> void:
 	_mat("flame", "psx_unlit", {"albedo_tex": "white.png", "albedo": Color(1.0, 0.68, 0.32), "pulse": 0.18, "pulse_speed": 19.0})
 	_mat("lamp_off", "psx_unlit", {"albedo_tex": "white.png", "albedo": Color(0.2, 0.07, 0.06)})
 	_mat("abyss", "psx_unlit", {"albedo_tex": "abyss.png", "uv_scale": Vector2(10, 0.5), "uv_scroll": Vector2(0.015, 0.0), "affine": 0.0})
+	_mat("gem", "psx_unlit", {"albedo_tex": "white.png", "albedo": Color(1.0, 0.18, 0.24), "pulse": 0.3, "pulse_speed": 6.0})
 	_mat("eye", "psx_glow", {"albedo": Color(1.0, 0.16, 0.08)})
 	_mat("blob", "psx_decal", {"albedo_tex": "blob.png", "color": Color(0, 0, 0, 0.8)})
 	_mat("hand_shadow", "psx_decal", {"albedo_tex": "hand_shadow.png", "color": Color(0, 0, 0, 0.0)})

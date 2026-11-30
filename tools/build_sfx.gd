@@ -37,6 +37,11 @@ func _initialize() -> void:
 	_save(_tick(), "tick")
 	_save(_select(), "select")
 	_save(_ride(), "ride")
+	_save(_coin(), "coin")
+	_save(_gem(), "gem")
+	_save(_buzz(), "buzz")
+	_save(_shift(), "shift")
+	_save(_buy(), "buy")
 	rng.seed = 300
 	_save(_loop(_amb_crypt(16.0), 1.5), "amb_crypt")
 	rng.seed = 400
@@ -305,6 +310,60 @@ func _select() -> PackedFloat32Array:
 	var b := _modes([[700.0, 0.04, 0.6], [1610.0, 0.025, 0.3]], 0.15)
 	_mix(b, _thump(220.0, 120.0, 0.03, 0.1), 0.0, 0.4)
 	return _normalize(b, 0.55)
+
+
+# --- Coins, the shop and the modes ---------------------------------------------------
+
+## A coin: two quick bright metal pings, a fourth apart.
+func _coin() -> PackedFloat32Array:
+	var b := _buffer(0.45)
+	_mix(b, _modes([[1760.0, 0.09, 0.6], [4420.0, 0.04, 0.25]], 0.3), 0.0, 0.8)
+	_mix(b, _modes([[2349.0, 0.14, 0.6], [5900.0, 0.05, 0.2]], 0.35), 0.07, 0.9)
+	return _normalize(b, 0.55)
+
+
+## A gem: a little glassy arpeggio.
+func _gem() -> PackedFloat32Array:
+	var b := _buffer(0.8)
+	for i in 4:
+		_mix(b, _modes([[1318.5 * pow(1.26, i), 0.18, 0.6], [2637.0 * pow(1.26, i), 0.08, 0.3]], 0.5), i * 0.06, 0.6)
+	return _normalize(b, 0.6)
+
+
+## Illegal move (Hard mode): a harsh low buzz, like a wrong answer.
+func _buzz() -> PackedFloat32Array:
+	var b := _buffer(0.45)
+	var ph := 0.0
+	var ph2 := 0.0
+	for i in b.size():
+		var t := float(i) / RATE
+		ph += TAU * 98.0 / RATE
+		ph2 += TAU * 104.0 / RATE
+		var saw := (fmod(ph / TAU, 1.0) * 2.0 - 1.0) + (fmod(ph2 / TAU, 1.0) * 2.0 - 1.0)
+		b[i] = saw * 0.5 * minf(1.0, t / 0.01) * (1.0 - smoothstep(0.3, 0.45, t))
+	return _normalize(_lowpass(b, 0.35), 0.6)
+
+
+## Shifting: the piece melts into another. A rising swell into a bell.
+func _shift() -> PackedFloat32Array:
+	var b := _buffer(1.4)
+	var y := 0.0
+	for i in int(0.5 * RATE):
+		var t := float(i) / RATE
+		y += (rng.randf_range(-1.0, 1.0) - y) * (0.02 + t * 0.5)
+		b[i] = y * 1.5 * (t / 0.5)
+	_mix(b, _bell(523.25, 1.0, 1.0), 0.45, 0.6)
+	_mix(b, _bell(783.99, 0.8, 0.8), 0.5, 0.4)
+	return _normalize(b, 0.7)
+
+
+## Buying something in the shop: coins poured out, then a soft thud.
+func _buy() -> PackedFloat32Array:
+	var b := _buffer(0.7)
+	for k in 6:
+		_mix(b, _modes([[rng.randf_range(2200, 3400), 0.05, 0.5]], 0.1), k * 0.045 + rng.randf() * 0.02, 0.5)
+	_mix(b, _thump(160.0, 70.0, 0.08, 0.3), 0.3, 0.7)
+	return _normalize(b, 0.6)
 
 
 # --- Ambience and music ----------------------------------------------------------------

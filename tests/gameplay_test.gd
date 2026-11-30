@@ -49,7 +49,12 @@ func _ready() -> void:
 
 	print("Title and countdown")
 	check("the game opens on the title", game.state == game.State.TITLE and game.title.visible)
-	check("locked pieces show what earns them", (game.title.buttons["queen"] as Button).text == "RANK 100")
+	check("the main menu has no piece buttons, just the menu", game.title.get_node_or_null("Center/Box/Pieces") == null and game.title.play_button.visible)
+	game.title.play_requested.emit()
+	check("PLAY opens the game setup screen", game.setup.visible and not game.title.visible)
+	check("locked pieces show what earns them", (game.setup.buttons["queen"] as Button).text == "RANK 100")
+	game.setup.close()
+	check("BACK returns to the main menu", game.title.visible)
 	game.start_run("king")
 	check("PLAY starts the countdown", game.state == game.State.COUNTDOWN and not game.title.visible)
 	run(0.1)
@@ -192,7 +197,7 @@ func _ready() -> void:
 
 	print("Brightness")
 	var screen_mat := game.filter.material as ShaderMaterial
-	check("brightness starts as designed", is_equal_approx(float(screen_mat.get_shader_parameter("brightness")), 1.0))
+	check("brightness starts at its default, near the top of the range", is_equal_approx(float(screen_mat.get_shader_parameter("brightness")), SaveData.BRIGHTNESS_DEFAULT) and SaveData.BRIGHTNESS_DEFAULT >= 1.5 and SaveData.BRIGHTNESS_MAX > SaveData.BRIGHTNESS_DEFAULT)
 	game.options.open()
 	check("the options open on the brightness slider", game.options.brightness.has_focus())
 	game.options.brightness.value = 1.5
@@ -204,7 +209,7 @@ func _ready() -> void:
 	var opts := ConfigFile.new()
 	opts.load(SaveData.path)
 	check("brightness is saved", is_equal_approx(float(opts.get_value("settings", "brightness", 0.0)), 1.5))
-	SaveData.brightness = 1.0
+	SaveData.brightness = SaveData.BRIGHTNESS_DEFAULT
 	SaveData.apply_settings()
 	game.title.close()
 

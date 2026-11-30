@@ -240,4 +240,85 @@ do
   c:save("game_icon")
 end
 
+
+-- Coins and power-ups -----------------------------------------------------------------
+
+local gold_hi = L.rgb("f6d77a")
+local gold = L.rgb("c8962f")
+local gold_lo = L.rgb("7a5418")
+
+-- A round gold coin with a crown stamped on it (12 x 12; 18 x 18 for the Lucky Coin).
+local function coin(name, size, mark)
+  local c = L.canvas(size, size)
+  local r = size / 2 - 0.6
+  c:fill(function(x, y)
+    local dx, dy = x + 0.5 - size / 2, y + 0.5 - size / 2
+    local d = math.sqrt(dx * dx + dy * dy)
+    if d > r then return { r = 0, g = 0, b = 0, a = 0 } end
+    if d > r - 1.1 then return gold_lo end
+    local t = (dy - dx) / size + 0.5
+    return L.mix(gold_hi, gold, L.clamp(t, 0, 1))
+  end)
+  if mark then
+    local o = math.floor((size - #mark[1]) / 2)
+    c:mask(mark, o, o, 1, function() return gold_lo end)
+  end
+  c:outline(outline)
+  c:save(name)
+end
+coin("icon_coin", 12, { "#.#.#", "#####", "#####" })
+coin("icon_lucky", 18, { "..#....#..", ".###..###.", "#########.", ".#######..", "..##.###..", "...#..#..." })
+
+do
+  local c = L.canvas(12, 12)
+  local red, hi, lo = L.rgb("e0303c"), L.rgb("ff9aa0"), L.rgb("70101a")
+  c:mask({ "....##....", "...####...", "..######..", ".########.", "##########", ".########.", "..######..", "...####...", "....##...." }, 1, 1, 1, function(x, y)
+    if y < 5 and x < 6 then return hi end
+    if y > 6 then return lo end
+    return red
+  end)
+  c:outline(outline)
+  c:save("icon_gem")
+end
+
+-- Second Chance: an ankh, the old symbol of life.
+icon("icon_life", {
+  "................",
+  "......####......",
+  ".....##..##.....",
+  ".....##..##.....",
+  "......####......",
+  "...##########...",
+  "...##########...",
+  ".......##.......",
+  ".......##.......",
+  ".......##.......",
+  ".......##.......",
+  ".......##.......",
+  "......####......",
+  "................",
+  "................",
+  "................",
+}, L.rgb("9ef0c0"), L.rgb("2f8a5a"))
+
+-- Hourglass: slows the Hand.
+icon("icon_hourglass", {
+  "................",
+  "..############..",
+  "...##########...",
+  "....########....",
+  ".....######.....",
+  "......####......",
+  ".......##.......",
+  ".......##.......",
+  "......####......",
+  ".....######.....",
+  "....########....",
+  "...##########...",
+  "..############..",
+  "................",
+  "................",
+  "................",
+}, L.rgb("e8d6a8"), gold)
+
 print("ui art ok")

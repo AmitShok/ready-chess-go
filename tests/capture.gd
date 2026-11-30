@@ -107,8 +107,44 @@ func _ready() -> void:
 	SaveData.brightness = 1.6
 	SaveData.apply_settings()
 	await shot("brightness_1_6")
-	SaveData.brightness = 1.0
+	SaveData.brightness = SaveData.BRIGHTNESS_DEFAULT
 	SaveData.apply_settings()
+	# The game setup screen, the shop, and the new modes in play.
+	game.to_title()
+	game.title.play_requested.emit()
+	game.setup.set_mode(true, false)
+	game.setup._select("knight")
+	run(0.2)
+	await shot("setup")
+	game.setup.close()
+	var wallet := SaveData.coins
+	SaveData.coins = 240
+	SaveData.powerups = {"hourglass": 1}
+	game.title.close()
+	game.title.shop_requested.emit()
+	await shot("shop")
+	game.shop_menu.close()
+	SaveData.powerups = {}
+	game._rng.seed = 7
+	game.start_run("knight", false, false)
+	game.skip_countdown()
+	game.board.set_lane(1, {"type": "rank", "obstacles": [], "promo": -1, "deco": [], "coins": [{"col": 3, "value": 1}]})
+	game.board.set_lane(2, {"type": "patrol", "dir": 1, "speed": 0.4, "movers": [{"x": 0.5, "kind": "rook"}, {"x": 7.5, "kind": "rook"}], "deco": [], "coins": [{"col": 5, "value": 5}]})
+	game.board.set_lane(3, {"type": "rank", "obstacles": [{"col": 2, "kind": "column", "var": 0, "rot": 0.0, "h": 0.9}], "promo": -1, "deco": [], "coins": [{"col": 6, "value": 1}]})
+	run(0.4)
+	await shot("coins")
+	game.start_run("king", true, false)
+	game.skip_countdown()
+	run(0.3)
+	await shot("shifting")
+	game.start_run("knight", false, true)
+	game.skip_countdown()
+	run(0.2)
+	game.hard_commit(Vector2i(0, 1))
+	run(0.1)
+	await shot("hard_illegal")
+	SaveData.coins = wallet
+
 	# A HUD-free scene for the itch.io cover (tools/make_cover.ps1 adds the logo).
 	game._rng.seed = 7
 	game.start_run("knight")
@@ -198,6 +234,14 @@ func _ready() -> void:
 		run(0.3)
 		await shot("%s_customize" % device[0])
 		game.customize.close()
+		game.title.close()
+		game.title.play_requested.emit()
+		await shot("%s_setup" % device[0])
+		game.setup.close()
+		game.title.close()
+		game.title.shop_requested.emit()
+		await shot("%s_shop" % device[0])
+		game.shop_menu.close()
 		game.title.close()
 		game.options.open()
 		await shot("%s_options" % device[0])

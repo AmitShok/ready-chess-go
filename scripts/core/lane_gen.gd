@@ -8,6 +8,8 @@ extends RefCounted
 ##   patrol      black rooks slide across, or files of black pawns march across
 ##   abyss       the rank has fallen away; broken slabs drift over the void
 ##   queen_line  a crimson runner; a bell tolls, then the black queen charges across
+## Coins lie on some squares (more often on plain ranks, sometimes in the danger
+## of a patrol or the Queen's Line); now and then a red gem worth 5.
 
 const RANK := "rank"
 const PATROL := "patrol"
@@ -21,6 +23,10 @@ const WRAP_LEN := 26.0
 
 ## Rank where the difficulty curve tops out.
 const FULL_DIFFICULTY_ROW := 220.0
+## Chance of a coin on a rank, by lane type, and of it being a gem instead.
+const COIN_CHANCE := {"rank": 0.32, "patrol": 0.2, "queen_line": 0.14}
+const GEM_CHANCE := 0.08
+const GEM_VALUE := 5
 
 var rng := RandomNumberGenerator.new()
 var _queue: Array[String] = []
@@ -52,7 +58,26 @@ func spec_for(row: int) -> Dictionary:
 		_:
 			spec = _rank(row)
 	spec["row"] = row
+	spec["coins"] = _coins(spec, row)
 	return spec
+
+
+## At most one coin per rank, on a free square.
+func _coins(spec: Dictionary, row: int) -> Array:
+	if row < 2 or not COIN_CHANCE.has(spec.type) or rng.randf() >= float(COIN_CHANCE[spec.type]):
+		return []
+	var taken := {}
+	for o in spec.get("obstacles", []):
+		taken[int(o.col)] = true
+	taken[int(spec.get("promo", -1))] = true
+	var free: Array = []
+	for c in ChessMoves.FILES:
+		if not taken.has(c):
+			free.append(c)
+	if free.is_empty():
+		return []
+	var value := GEM_VALUE if rng.randf() < GEM_CHANCE else 1
+	return [{"col": free[rng.randi_range(0, free.size() - 1)], "value": value}]
 
 
 func _next_type(row: int) -> String:

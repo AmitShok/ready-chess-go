@@ -17,6 +17,7 @@ Run 'Rules and board generator' @('--headless', '--audio-driver', 'Dummy', '--qu
 Run 'Gameplay' @('--headless', '--audio-driver', 'Dummy', '--quit-after', '600', 'res://tests/gameplay_test.tscn', '--', '--save-profile=gameplay')
 Run 'Saving and loading' @('--headless', '--audio-driver', 'Dummy', '--quit-after', '600', 'res://tests/save_test.tscn', '--', '--save-profile=save')
 Run 'Customization and challenges' @('--headless', '--audio-driver', 'Dummy', '--quit-after', '600', 'res://tests/customize_test.tscn', '--', '--save-profile=customize')
+Run 'Modes, coins and the shop' @('--headless', '--audio-driver', 'Dummy', '--quit-after', '1000', 'res://tests/modes_test.tscn', '--', '--save-profile=modes')
 Run 'Mobile: screens, orientation, touch, scrolling, Hebrew' @('--headless', '--audio-driver', 'Dummy', '--quit-after', '3000', 'res://tests/view_test.tscn', '--', '--save-profile=view')
 if ($failed -gt 0) { Write-Output "$failed suite(s) FAILED"; exit 1 }
 Write-Output 'All suites passed.'

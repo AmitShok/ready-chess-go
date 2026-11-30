@@ -6,6 +6,8 @@
 //   4 lava     the texture's orange cracks glow and flow (infernal)
 //   5 stars    a starfield fixed to the screen shows through the piece, like a window (starlight)
 //   6 frost    an icy shimmer and pixels that glint on and off (frost)
+// Plus a rim light: the edges of the piece facing away from the camera glow in
+// rim_color, so a dark piece stands out from dark squares (the black pieces use it).
 shader_type spatial;
 render_mode vertex_lighting, specular_disabled, cull_back, diffuse_lambert;
 
@@ -19,6 +21,8 @@ uniform int effect = 0;
 uniform vec3 effect_color : source_color = vec3(1.0);
 uniform float effect_speed = 1.0;
 uniform float effect_strength = 1.0;
+uniform vec3 rim_color : source_color = vec3(0.0);
+uniform float rim_power = 2.2;
 
 varying vec3 affine_uv;
 varying vec3 world_pos;
@@ -87,6 +91,8 @@ void fragment() {
 		float g = hash(cell + floor(t * 4.0));
 		emi += effect_color * step(0.965, g) * effect_strength;
 	}
+	float rim = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), rim_power);
+	emi += rim_color * rim;
 	ALBEDO = alb;
 	EMISSION = emi;
 }

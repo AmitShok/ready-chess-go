@@ -11,6 +11,8 @@ signal pieces
 @onready var rank: Label = $Center/Panel/Box/Rank
 @onready var best: Label = $Center/Panel/Box/Best
 @onready var earned: Label = $Center/Panel/Box/Earned
+@onready var mode: Label = $Center/Panel/Box/Mode
+@onready var coins: Label = $Center/Panel/Box/Coins
 @onready var again_button: Button = $Center/Panel/Box/Buttons/Again
 @onready var pieces_button: Button = $Center/Panel/Box/Buttons/Pieces
 
@@ -20,7 +22,10 @@ func _ready() -> void:
 	pieces_button.pressed.connect(func() -> void: pieces.emit())
 
 
-func show_result(cause_title: String, cause_line: String, reached: int, best_rank: int, new_best: bool, unlocked: Array) -> void:
+func show_result(cause_title: String, cause_line: String, reached: int, best_rank: int, new_best: bool, unlocked: Array, coins_won: int = 0, mode_name: String = "CLASSIC") -> void:
+	mode.text = mode_name
+	coins.text = "+%d COINS" % coins_won
+	coins.visible = coins_won > 0
 	cause.text = cause_title
 	line.text = cause_line
 	rank.text = "RANK %d" % reached
@@ -37,6 +42,7 @@ func show_result(cause_title: String, cause_line: String, reached: int, best_ran
 
 func set_portrait(portrait: bool) -> void:
 	($Center/Panel/Box as Control).custom_minimum_size.x = 230 if portrait else 260
+	earned.custom_minimum_size.x = 230 if portrait else 250
 
 
 func close() -> void:

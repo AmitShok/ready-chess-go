@@ -24,6 +24,8 @@ var blocked := {}
 var promo_col := -1
 var promo_node: Node3D
 var promo_tile: MeshInstance3D
+## Coins lying on this rank: file -> {node, value}.
+var coins := {}
 var charge_state := "idle"
 var charge_timer := 0.0
 var queen_x := 0.0
@@ -55,6 +57,8 @@ func setup(spec: Dictionary) -> void:
 			_build_rank()
 	if row > 0 and row % MILESTONE_EVERY == 0:
 		_milestone()
+	for c in spec.get("coins", []):
+		_add_coin(int(c.col), int(c.value))
 
 
 # --- Queries -------------------------------------------------------------------------
@@ -108,6 +112,34 @@ static func platform_y(p: Dictionary) -> float:
 	return n.position.y
 
 
+## Picks up the coin on file `col`, if there is one. Returns its value (0 if none).
+func take_coin(col: int) -> int:
+	if not coins.has(col):
+		return 0
+	var c: Dictionary = coins[col]
+	coins.erase(col)
+	(c.node as Node3D).queue_free()
+	return int(c.value)
+
+
+func _add_coin(col: int, value: int) -> void:
+	if col < 0 or col >= ChessMoves.FILES or blocked.has(col):
+		return
+	var root := Node3D.new()
+	root.position = Vector3(Kit.file_x(col), 0.42, 0)
+	root.scale = Vector3.ONE * 1.45   # big enough to spot on a phone
+	add_child(root)
+	var gem := value >= LaneGen.GEM_VALUE
+	var mesh := Kit.make("gem" if gem else "coin", "gem" if gem else "gold")
+	if not gem:
+		mesh.rotation.x = PI / 2
+	root.add_child(mesh)
+	var shadow := Kit.make("quad", "blob", Vector3(0, -0.28, 0))
+	shadow.scale = Vector3(0.4, 1, 0.4)
+	root.add_child(shadow)
+	coins[col] = {"node": root, "value": value}
+
+
 ## A promotion square works once; the gold fades from the stone after.
 func use_promotion() -> void:
 	promo_col = -1
@@ -152,6 +184,10 @@ func tick(delta: float) -> void:
 	for f in _flames:
 		var k := 0.8 + 0.25 * sin(_time * 23.0 + f.position.x * 5.0) + 0.15 * sin(_time * 41.0)
 		f.scale = Vector3(1.0, k, 1.0)
+	for col in coins:
+		var n: Node3D = coins[col].node
+		n.rotation.y = _time * 2.4 + col
+		n.position.y = 0.42 + sin(_time * 3.0 + col) * 0.05
 	if promo_node:
 		promo_node.rotation.y = _time * 1.5
 		promo_node.position.y = 0.55 + sin(_time * 2.0) * 0.06

@@ -36,6 +36,14 @@ const VIEWS := {
 const COUNT_STEP := 0.7
 const COUNTDOWN := [["READY", "bell_ready"], ["CHESS", "bell_chess"], ["GO!", "bell_go"]]
 const HEAR_RANKS := 9
+## Shifting mode: your piece changes into another every this many moves.
+const SHIFT_EVERY := 4
+## Hard mode: an illegal move pulls the Hand this many ranks closer.
+const HARD_PENALTY := 1.0
+## Hard mode: how far (in squares) the free cursor can be moved from your piece.
+const HARD_REACH := 3
+## Second Chance: how long you can't be taken after rising again.
+const INVULN_TIME := 2.0
 const DEATHS := {
 	"rook": ["TAKEN BY A BLACK ROOK", "It never even slowed down."],
 	"pawn": ["TRAMPLED BY PAWNS", "Even the smallest pieces take."],
@@ -60,6 +68,8 @@ const DEATHS := {
 @onready var atmosphere: Atmosphere = $Atmosphere
 @onready var moon: DirectionalLight3D = $Moon
 @onready var world_env: WorldEnvironment = $WorldEnvironment
+@onready var setup: PlaySetup = $UI/Setup
+@onready var shop_menu: ShopMenu = $UI/Shop
 
 var state := State.TITLE
 ## The piece this run started as (records are kept for it even after promotion).
@@ -74,6 +84,19 @@ var result := {}
 ## Challenge counters gathered this run (see Cosmetics.STAT_KEYS).
 var run_stats := {}
 var _counted_to := 0
+## Modes of the run in progress (chosen on the game setup screen).
+var shifting := false
+var hard := false
+## Power-ups in use this run (id -> true), coins picked up this run.
+var run_powerups := {}
+var run_coins := 0
+## Shifting: moves left before the next change, and what you'll become.
+var shift_left := 0
+var next_kind := ""
+## Hard: the free cursor, as an offset from your piece (files, ranks forward).
+var hard_aim := Vector2i(0, 1)
+## Second Chance: time left that you can't be taken.
+var invuln := 0.0
 ## The orientation in use (LANDSCAPE / PORTRAIT).
 var view := ""
 ## Camera offset while Customize is open, so its panel doesn't cover the board
@@ -99,7 +122,15 @@ func _ready() -> void:
 	_rng.randomize()
 	board.tolled.connect(_on_tolled)
 	board.charged.connect(_on_charged)
-	title.start_requested.connect(start_run)
+	title.play_requested.connect(func() -> void:
+		title.close()
+		setup.open(piece, SaveData.shifting, SaveData.hard))
+	setup.start_requested.connect(start_run)
+	setup.closed.connect(func() -> void: title.open())
+	title.shop_requested.connect(func() -> void:
+		title.close()
+		shop_menu.open())
+	shop_menu.closed.connect(func() -> void: title.open())
 	title.options_requested.connect(func() -> void:
 		title.close()
 		options.open())
@@ -111,17 +142,20 @@ func _ready() -> void:
 	customize.closed.connect(func() -> void:
 		view_shift = Vector3.ZERO
 		show_equipped()
-		title.open(title.selected))
+		title.open())
 	SaveData.progress_changed.connect(_on_progress_changed)
 	hud.pause_pressed.connect(pause)
 	get_tree().root.size_changed.connect(_on_window_resized)
 	_on_window_resized()
-	options.closed.connect(func() -> void: title.open(title.selected))
+	options.closed.connect(func() -> void: title.open())
 	pause_menu.resumed.connect(resume)
-	pause_menu.restart_requested.connect(func() -> void: start_run(piece))
+	pause_menu.restart_requested.connect(func() -> void: start_run(piece, shifting, hard))
 	pause_menu.title_requested.connect(to_title)
-	game_over.again.connect(func() -> void: start_run(piece))
-	game_over.pieces.connect(to_title)
+	game_over.again.connect(func() -> void: start_run(piece, shifting, hard))
+	game_over.pieces.connect(func() -> void:
+		to_title()
+		title.close()
+		setup.open(piece, shifting, hard))
 	SaveData.settings_changed.connect(_apply_filter)
 	_apply_filter()
 	piece = SaveData.last_piece if SaveData.is_unlocked(SaveData.last_piece) else "knight"
@@ -146,6 +180,10 @@ func new_world(seed_value: int) -> void:
 	_checked = false
 	run_stats = {}
 	_counted_to = 0
+	run_powerups = {}
+	run_coins = 0
+	invuln = 0.0
+	hard_aim = Vector2i(0, 1)
 	hand.hide_hand()
 	markers.clear()
 	board.ensure(AHEAD, -BEHIND)
@@ -157,22 +195,39 @@ func to_title() -> void:
 	state = State.TITLE
 	game_over.close()
 	pause_menu.close()
+	setup.close(false)
 	options.visible = false
 	hud.visible = false
 	new_world(_rng.randi())
-	title.open(piece)
+	title.open()
 
 
-func start_run(kind: String) -> void:
+## Starts a run as `kind`, in Shifting and/or Hard mode. One of each owned
+## power-up is used up for the run.
+func start_run(kind: String, p_shifting: bool = shifting, p_hard: bool = hard) -> void:
 	record_abandoned_run()
 	piece = kind
+	shifting = p_shifting
+	hard = p_hard
 	SaveData.last_piece = kind
+	SaveData.shifting = p_shifting
+	SaveData.hard = p_hard
 	SaveData.save()
 	title.close()
+	setup.close(false)
 	game_over.close()
 	pause_menu.close()
 	new_world(_rng.randi())
-	hud.reset(kind, SaveData.best_for(kind))
+	run_powerups = SaveData.use_powerups()
+	hud.reset(kind, SaveData.best_in(mode_key(), kind), mode_name())
+	hud.set_coins(0)
+	hud.set_powerups(run_powerups.keys())
+	if shifting:
+		_pick_next()
+		shift_left = SHIFT_EVERY
+		hud.set_shift(shift_left, next_kind)
+	else:
+		hud.set_shift(0, "")
 	state = State.COUNTDOWN
 	_count_t = 0.0
 	_count_step = -1
@@ -201,7 +256,7 @@ func set_view(v: String) -> void:
 	if customize.visible:
 		view_shift = c.customize_shift
 	var portrait := v == PORTRAIT
-	for ui in [hud, title, options, customize, game_over]:
+	for ui in [hud, title, setup, shop_menu, options, customize, game_over]:
 		ui.set_portrait(portrait)
 	_update_camera(0.0)
 
@@ -224,6 +279,7 @@ func _on_progress_changed() -> void:
 	if not SaveData.is_unlocked(piece):
 		piece = "knight"
 	title.refresh()
+	setup.refresh()
 
 
 func _bump(stat: String, n: int = 1) -> void:
@@ -246,11 +302,21 @@ func _count_crossed(new_best: int) -> void:
 	_counted_to = maxi(_counted_to, new_best - 1)
 
 
+func mode_key() -> String:
+	return SaveData.mode_key(shifting, hard)
+
+
+## "CLASSIC", "SHIFTING", "CLASSIC - HARD"...
+func mode_name() -> String:
+	return ("SHIFTING" if shifting else "CLASSIC") + (" - HARD" if hard else "")
+
+
 ## A run left early (restart, resign, closing the window) still counts: its
-## best rank is recorded like any other run. A run with no moves made doesn't.
+## best rank (and its coins) are recorded like any other run. A run with no
+## moves made doesn't.
 func record_abandoned_run() -> void:
 	if (state == State.PLAY or state == State.PAUSED) and started:
-		result = SaveData.record_run(piece, best_row, run_stats)
+		result = SaveData.record_run(piece, best_row, run_stats, mode_key())
 		started = false
 
 
@@ -324,11 +390,14 @@ func _step_countdown(delta: float) -> void:
 
 func _step_play(delta: float) -> void:
 	board.tick(delta)
+	if invuln > 0.0:
+		invuln = maxf(0.0, invuln - delta)
+		player.model.visible = invuln <= 0.0 or fmod(_time, 0.2) < 0.12
 	if player.step(delta):
 		_on_landed()
 	if state != State.PLAY:
 		return
-	if not player.moving:
+	if not player.moving and invuln <= 0.0:
 		if not player.ride.is_empty() and (player.cx < -0.55 or player.cx > ChessMoves.FILES - 0.45):
 			_die({"cause": "edge"})
 			return
@@ -339,9 +408,12 @@ func _step_play(delta: float) -> void:
 				_die(hit)
 				return
 	if started:
-		scroll += (CREEP_BASE + CREEP_GAIN * LaneGen.difficulty(best_row)) * delta
+		var creep := (CREEP_BASE + CREEP_GAIN * LaneGen.difficulty(best_row)) * delta
+		if run_powerups.has("hourglass"):
+			creep *= Shop.HOURGLASS_CREEP
+		scroll += creep
 	scroll = maxf(scroll, player.visual_row() - 1.0)
-	if not player.moving and player.row < scroll - HAND_LINE:
+	if not player.moving and player.row < scroll - HAND_LINE and invuln <= 0.0:
 		_die({"cause": "hand"})
 		return
 	_danger = clampf((scroll - player.visual_row() - DANGER_START) / (HAND_LINE - DANGER_START), 0.0, 1.0)
@@ -350,6 +422,10 @@ func _step_play(delta: float) -> void:
 	board.ensure(best_row + AHEAD, int(scroll) - BEHIND)
 	if player.moving:
 		markers.clear()
+	elif hard:
+		# Hard: no legal squares are shown, only where you're aiming.
+		refresh_moves()
+		markers.show_aim(_aim_x(hard_aim), player.row + hard_aim.y, board)
 	else:
 		refresh_moves()
 		markers.show_moves(moves, cursor, board)
@@ -387,8 +463,15 @@ func refresh_moves() -> void:
 
 
 ## Moves the aim to the next legal move in direction `dir` (x = files, y = ranks forward).
+## In Hard mode the cursor moves freely, one square at a time.
 func aim(dir: Vector2i) -> void:
 	if state != State.PLAY or player.moving or not player.alive:
+		return
+	if hard:
+		var a := hard_aim + dir
+		if absi(a.x) <= HARD_REACH and absi(a.y) <= HARD_REACH and _aim_on_board(a):
+			hard_aim = a
+			Sfx.play("tick", -10.0)
 		return
 	refresh_moves()
 	var from := Vector2i.ZERO
@@ -422,6 +505,43 @@ func commit_move(i: int) -> bool:
 	return true
 
 
+## Hard mode: tries to move to the square at `offset` from your piece. If your
+## piece can't legally go there, it's an illegal move: the Hand lurches closer.
+## Returns true if the piece moved.
+func hard_commit(offset: Vector2i) -> bool:
+	if state != State.PLAY or player.moving or not player.alive or offset == Vector2i.ZERO:
+		return false
+	hard_aim = offset
+	refresh_moves()
+	for i in moves.size():
+		if int(moves[i].dx) == offset.x and int(moves[i].dz) == offset.y:
+			return commit_move(i)
+	_illegal()
+	return false
+
+
+func _illegal() -> void:
+	scroll += HARD_PENALTY
+	started = true
+	_flash = Color(0.7, 0.05, 0.03, 0.5)
+	_shake = maxf(_shake, 0.4)
+	Sfx.play("buzz", -2.0)
+	hud.toast("ILLEGAL MOVE")
+
+
+## The file the Hard cursor points at (fractional over the abyss, like real moves).
+func _aim_x(a: Vector2i) -> float:
+	var lane := board.lane(player.row + a.y)
+	if lane and lane.is_void():
+		return player.cx + a.x
+	return float(roundi(player.cx) + a.x)
+
+
+func _aim_on_board(a: Vector2i) -> bool:
+	var x := _aim_x(a)
+	return player.row + a.y >= 0 and x > -0.5 and x < ChessMoves.FILES - 0.5
+
+
 ## Finds a legal move by its offset (tests and touch).
 func move_by(dx: int, dz: int) -> bool:
 	refresh_moves()
@@ -445,6 +565,15 @@ func _on_landed() -> void:
 		Sfx.play("ride", -12.0)
 	if lane.promo_col >= 0 and roundi(player.cx) == lane.promo_col:
 		_promote(lane)
+	if not lane.is_void():
+		var value := lane.take_coin(roundi(player.cx))
+		if value > 0:
+			if run_powerups.has("lucky"):
+				value *= 2
+			run_coins += value
+			_bump("coins", value)
+			hud.set_coins(run_coins)
+			Sfx.play("gem" if value >= LaneGen.GEM_VALUE else "coin", -4.0)
 	if player.row > best_row:
 		_count_crossed(player.row)
 		best_row = player.row
@@ -453,6 +582,30 @@ func _on_landed() -> void:
 	var hit := lane.hit_at(player.cx)
 	if not hit.is_empty():
 		_die(hit)
+	if shifting and state == State.PLAY and player.alive:
+		shift_left -= 1
+		if shift_left <= 0:
+			_shift_piece()
+		hud.set_shift(shift_left, next_kind)
+
+
+## Shifting: become the piece that was announced, and pick the next one.
+func _shift_piece() -> void:
+	player.set_kind(next_kind)
+	hud.set_piece(next_kind)
+	hud.toast("YOU ARE NOW A %s" % ChessMoves.NAMES[next_kind])
+	Sfx.play("shift", -3.0)
+	_flash = Color(0.55, 0.3, 0.9, 0.35)
+	_pick_next()
+	shift_left = SHIFT_EVERY
+
+
+func _pick_next() -> void:
+	var choices: Array[String] = []
+	for k in ChessMoves.KINDS:
+		if k != player.kind:
+			choices.append(k)
+	next_kind = choices[_rng.randi() % choices.size()]
 
 
 func _promote(lane: Lane) -> void:
@@ -464,6 +617,9 @@ func _promote(lane: Lane) -> void:
 	player.set_kind(kind)
 	lane.use_promotion()
 	_bump("promotions")
+	if shifting and next_kind == kind:
+		_pick_next()
+		hud.set_shift(shift_left, next_kind)
 	hud.set_piece(kind)
 	hud.toast("PROMOTED TO %s" % ChessMoves.NAMES[kind])
 	Sfx.play("promote", -2.0)
@@ -474,6 +630,8 @@ func _promote(lane: Lane) -> void:
 
 func _die(info: Dictionary) -> void:
 	if state != State.PLAY:
+		return
+	if run_powerups.has("second_chance") and _revive():
 		return
 	state = State.DEAD
 	death_info = info
@@ -495,7 +653,38 @@ func _die(info: Dictionary) -> void:
 		"hand":
 			hand.grab(player)
 			Sfx.play("hand")
-	result = SaveData.record_run(piece, best_row, run_stats)
+	result = SaveData.record_run(piece, best_row, run_stats, mode_key())
+
+
+## Second Chance: rise again on a safe square near where you fell, and can't
+## be taken for a moment. Returns false if there's nowhere safe (you fall).
+func _revive() -> bool:
+	run_powerups.erase("second_chance")
+	hud.set_powerups(run_powerups.keys())
+	var spot := _safe_square()
+	if spot.x < 0:
+		return false
+	player.place(float(spot.x), spot.y)
+	scroll = minf(scroll, spot.y - 1.0)
+	invuln = INVULN_TIME
+	_flash = Color(0.4, 1.0, 0.6, 0.45)
+	Sfx.play("promote", -2.0)
+	hud.toast("SECOND CHANCE")
+	return true
+
+
+## The plain-rank square nearest the middle, from just ahead of the Hand
+## upwards. (-1, -1) if there is none.
+func _safe_square() -> Vector2i:
+	var from := maxi(0, ceili(scroll - 1.0))
+	for r in range(from, best_row + 8):
+		var lane := board.lane(r)
+		if lane == null or lane.type != LaneGen.RANK:
+			continue
+		for d in [0, -1, 1, -2, 2, -3, 3, -4, 4]:
+			if not lane.is_blocked(4 + d):
+				return Vector2i(4 + d, r)
+	return Vector2i(-1, -1)
 
 
 func _step_dead(delta: float) -> void:
@@ -515,7 +704,7 @@ func _step_dead(delta: float) -> void:
 		if key == "captured":
 			key = death_info.get("by", "rook")
 		var text: Array = DEATHS.get(key, ["CHECKMATE", ""])
-		game_over.show_result(text[0], text[1], best_row, SaveData.best_for(piece), result.get("new_best", false), result.get("unlocked", []))
+		game_over.show_result(text[0], text[1], best_row, SaveData.best_in(mode_key(), piece), result.get("new_best", false), result.get("unlocked", []), run_coins, mode_name())
 
 
 # --- Threat sounds -----------------------------------------------------------------
@@ -574,7 +763,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if event.is_action_pressed("pause"):
 				pause()
 			elif event.is_action_pressed("restart"):
-				start_run(piece)
+				start_run(piece, shifting, hard)
 			elif event.is_action_pressed("aim_up"):
 				aim(Vector2i(0, 1))
 			elif event.is_action_pressed("aim_down"):
@@ -584,15 +773,28 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif event.is_action_pressed("aim_right"):
 				aim(Vector2i(1, 0))
 			elif event.is_action_pressed("move"):
-				commit_move(cursor)
+				if hard:
+					hard_commit(hard_aim)
+				else:
+					commit_move(cursor)
 			elif event is InputEventMouseButton and event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-				var i := pick(event.position)
-				if i >= 0:
-					commit_move(i)
+				if hard:
+					var off: Variant = pick_square(event.position)
+					if off != null:
+						hard_commit(off)
+				else:
+					var i := pick(event.position)
+					if i >= 0:
+						commit_move(i)
 			elif event is InputEventMouseMotion and not player.moving:
-				var i := pick(event.position)
-				if i >= 0 and i != cursor:
-					_set_cursor(i)
+				if hard:
+					var off: Variant = pick_square(event.position)
+					if off != null and off != Vector2i.ZERO:
+						hard_aim = off
+				else:
+					var i := pick(event.position)
+					if i >= 0 and i != cursor:
+						_set_cursor(i)
 			else:
 				return
 			get_viewport().set_input_as_handled()
@@ -602,7 +804,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 		State.DEAD:
 			if _over_shown and event.is_action_pressed("restart"):
-				start_run(piece)
+				start_run(piece, shifting, hard)
 				get_viewport().set_input_as_handled()
 
 
@@ -622,6 +824,25 @@ func pick(screen_pos: Vector2) -> int:
 			best_d = d
 			best = i
 	return best if best_d <= square_px() * 0.75 else -1
+
+
+## Hard mode: the square under a point on the screen, as an offset from your
+## piece (Vector2i), whether or not your piece could go there. null if the point
+## is off the board or too far away to mean anything.
+func pick_square(screen_pos: Vector2) -> Variant:
+	var from := camera.project_ray_origin(screen_pos)
+	var dir := camera.project_ray_normal(screen_pos)
+	if absf(dir.y) < 0.001:
+		return null
+	var hit := from + dir * (-from.y / dir.y)
+	var file := hit.x + 4.0
+	var row := roundi(-hit.z)
+	if row < 0 or file < -0.5 or file > ChessMoves.FILES - 0.5:
+		return null
+	var off := Vector2i(roundi(file - player.cx), row - player.row)
+	if absi(off.x) > HARD_REACH + 1 or absi(off.y) > HARD_REACH + 1:
+		return null
+	return off
 
 
 ## How wide one square looks on screen, in viewport pixels, where your piece is.

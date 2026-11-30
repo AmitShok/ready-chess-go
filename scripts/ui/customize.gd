@@ -21,6 +21,7 @@ const LOCK := "res://assets/textures/icon_lock.png"
 @onready var desc: Label = $Panel/Box/Desc
 @onready var status: Label = $Panel/Box/Status
 @onready var back: Button = $Panel/Box/Back
+@onready var buy_button: Button = $Panel/Box/Buy
 
 var category := Cosmetics.PIECES
 ## The id on show in this category (equipped, or a locked one being previewed).
@@ -34,6 +35,7 @@ func _ready() -> void:
 		var b: Button = grid.get_child(i)
 		b.pressed.connect(pick.bind(i))
 	back.pressed.connect(close)
+	buy_button.pressed.connect(buy)
 
 
 ## Landscape: a panel down the left, two columns of looks, the board on the
@@ -60,7 +62,7 @@ func set_portrait(portrait: bool) -> void:
 	grid.columns = 1 if portrait else 2
 	for t in tabs.values():
 		(t as Button).custom_minimum_size.x = 72 if portrait else 86
-	scroll.custom_minimum_size = Vector2(0, 92 if portrait else 124)
+	scroll.custom_minimum_size = Vector2(0, 92 if portrait else 100)
 	# Portrait gives spare height to the list; landscape to the description.
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL if portrait else Control.SIZE_FILL
 	desc.size_flags_vertical = Control.SIZE_FILL if portrait else Control.SIZE_EXPAND_FILL
@@ -110,7 +112,7 @@ func show_category(cat: String) -> void:
 	_describe(looking)
 	if focus:
 		focus.grab_focus()
-		scroll.ensure_control_visible(focus)
+		_scroll_to(focus)
 
 
 ## Shows item `i` on the board; equips it if it's been earned.
@@ -130,8 +132,16 @@ func pick(i: int) -> void:
 		Sfx.play("tick", -4, 0.6)
 	for j in grid.get_child_count():
 		(grid.get_child(j) as Button).button_pressed = j == i
-	scroll.ensure_control_visible(grid.get_child(i) as Control)
 	_describe(it.id)
+	_scroll_to(grid.get_child(i) as Control)
+
+
+## Scrolls a look into view once the panel has re-laid itself out (showing or
+## hiding BUY changes how tall the list is).
+func _scroll_to(c: Control) -> void:
+	await get_tree().process_frame
+	if is_instance_valid(c):
+		scroll.ensure_control_visible(c)
 
 
 func _describe(id: String) -> void:
@@ -141,9 +151,29 @@ func _describe(id: String) -> void:
 	if Cosmetics.is_unlocked(it):
 		status.text = "EQUIPPED" if SaveData.selected(category) == id else "UNLOCKED"
 		status.modulate = Color(0.95, 0.78, 0.4)
+		buy_button.visible = false
 	else:
 		status.text = "LOCKED - " + Cosmetics.progress_text(it)
 		status.modulate = Color(0.9, 0.35, 0.3)
+		buy_button.visible = true
+		buy_button.text = "BUY %d   (YOU HAVE %d)" % [int(it.get("price", 0)), SaveData.coins]
+
+
+## Buys the locked look on show (and equips it) if there are enough coins.
+func buy() -> void:
+	var it := Cosmetics.find(category, looking)
+	if it.is_empty() or Cosmetics.is_unlocked(it):
+		return
+	if SaveData.buy_look(category, looking):
+		Sfx.play("buy", -3)
+		var i := Cosmetics.items(category).find(it)
+		show_category(category)
+		if i >= 0:
+			(grid.get_child(i) as Button).grab_focus()
+		_describe(looking)
+	else:
+		Sfx.play("tick", -4, 0.6)
+		status.text = "NOT ENOUGH COINS (%d / %d)" % [SaveData.coins, int(it.get("price", 0))]
 
 
 func _unhandled_input(event: InputEvent) -> void:

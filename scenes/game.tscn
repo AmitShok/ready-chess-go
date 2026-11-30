@@ -16,6 +16,9 @@
 [ext_resource type="Script" path="res://scripts/world/atmosphere.gd" id="14_atmos"]
 [ext_resource type="Script" path="res://scripts/ui/customize.gd" id="15_custom"]
 [ext_resource type="Script" path="res://scripts/ui/touch_scroll.gd" id="16_scroll"]
+[ext_resource type="PackedScene" path="res://scenes/ui/setup.tscn" id="17_setup"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shop.tscn" id="18_shop"]
+[ext_resource type="Texture2D" path="res://assets/textures/icon_coin.png" id="19_coin"]
 
 [sub_resource type="Environment" id="Environment_crypt"]
 background_mode = 1
@@ -37,7 +40,7 @@ shader_parameter/vignette = 0.9
 shader_parameter/danger = 0.0
 shader_parameter/flash = Color(0, 0, 0, 0)
 shader_parameter/enabled = true
-shader_parameter/brightness = 1.0
+shader_parameter/brightness = 1.6
 
 [node name="Game" type="Node3D"]
 script = ExtResource("1_game")
@@ -123,6 +126,43 @@ offset_top = 46.0
 offset_right = 160.0
 offset_bottom = 62.0
 text = "KNIGHT"
+
+[node name="CoinIcon" type="TextureRect" parent="UI/Hud"]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 64.0
+offset_right = 23.0
+offset_bottom = 76.0
+texture = ExtResource("19_coin")
+
+[node name="Coins" type="Label" parent="UI/Hud"]
+layout_mode = 0
+offset_left = 27.0
+offset_top = 61.0
+offset_right = 120.0
+offset_bottom = 77.0
+theme_override_colors/font_color = Color(0.95, 0.78, 0.4, 1)
+text = "0"
+
+[node name="Powerups" type="HBoxContainer" parent="UI/Hud"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 80.0
+offset_right = 90.0
+offset_bottom = 98.0
+theme_override_constants/separation = 2
+
+[node name="Shift" type="Label" parent="UI/Hud"]
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 4.0
+offset_bottom = 20.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.75, 0.6, 1, 1)
+text = "SHIFT IN 4"
+horizontal_alignment = 1
 
 [node name="Best" type="Label" parent="UI/Hud"]
 modulate = Color(0.75, 0.7, 0.6, 1)
@@ -232,7 +272,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.01, 0.01, 0.02, 0.5)
+color = Color(0.01, 0.01, 0.02, 0.45)
 
 [node name="Center" type="CenterContainer" parent="UI/Title"]
 layout_mode = 1
@@ -244,7 +284,7 @@ grow_vertical = 2
 
 [node name="Box" type="VBoxContainer" parent="UI/Title/Center"]
 layout_mode = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 6
 
 [node name="Logo" type="HBoxContainer" parent="UI/Title/Center/Box"]
 layout_mode = 2
@@ -284,106 +324,59 @@ layout_mode = 2
 text = "THE BOARD NEVER ENDS. MOVE AS YOUR PIECE MOVES."
 horizontal_alignment = 1
 
-[node name="Pieces" type="GridContainer" parent="UI/Title/Center/Box"]
+[node name="Menu" type="VBoxContainer" parent="UI/Title/Center/Box"]
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/h_separation = 4
-theme_override_constants/v_separation = 4
-columns = 6
+theme_override_constants/separation = 4
 
-[node name="Pawn" type="Button" parent="UI/Title/Center/Box/Pieces"]
-custom_minimum_size = Vector2(68, 46)
-layout_mode = 2
-toggle_mode = true
-text = "PAWN"
-icon = ExtResource("13_icon")
-icon_alignment = 1
-vertical_icon_alignment = 0
-
-[node name="Knight" type="Button" parent="UI/Title/Center/Box/Pieces"]
-custom_minimum_size = Vector2(68, 46)
-layout_mode = 2
-toggle_mode = true
-text = "KNIGHT"
-icon = ExtResource("13_icon")
-icon_alignment = 1
-vertical_icon_alignment = 0
-
-[node name="Bishop" type="Button" parent="UI/Title/Center/Box/Pieces"]
-custom_minimum_size = Vector2(68, 46)
-layout_mode = 2
-toggle_mode = true
-text = "BISHOP"
-icon = ExtResource("13_icon")
-icon_alignment = 1
-vertical_icon_alignment = 0
-
-[node name="Rook" type="Button" parent="UI/Title/Center/Box/Pieces"]
-custom_minimum_size = Vector2(68, 46)
-layout_mode = 2
-toggle_mode = true
-text = "ROOK"
-icon = ExtResource("13_icon")
-icon_alignment = 1
-vertical_icon_alignment = 0
-
-[node name="Queen" type="Button" parent="UI/Title/Center/Box/Pieces"]
-custom_minimum_size = Vector2(68, 46)
-layout_mode = 2
-toggle_mode = true
-text = "QUEEN"
-icon = ExtResource("13_icon")
-icon_alignment = 1
-vertical_icon_alignment = 0
-
-[node name="King" type="Button" parent="UI/Title/Center/Box/Pieces"]
-custom_minimum_size = Vector2(68, 46)
-layout_mode = 2
-toggle_mode = true
-text = "KING"
-icon = ExtResource("13_icon")
-icon_alignment = 1
-vertical_icon_alignment = 0
-
-[node name="Desc" type="Label" parent="UI/Title/Center/Box"]
-custom_minimum_size = Vector2(430, 32)
-layout_mode = 2
-text = "KNIGHT"
-horizontal_alignment = 1
-autowrap_mode = 2
-
-[node name="Buttons" type="GridContainer" parent="UI/Title/Center/Box"]
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 4
-columns = 4
-
-[node name="Play" type="Button" parent="UI/Title/Center/Box/Buttons"]
-custom_minimum_size = Vector2(88, 22)
+[node name="Play" type="Button" parent="UI/Title/Center/Box/Menu"]
+custom_minimum_size = Vector2(150, 24)
 layout_mode = 2
 text = "PLAY"
 
-[node name="Customize" type="Button" parent="UI/Title/Center/Box/Buttons"]
-custom_minimum_size = Vector2(88, 22)
+[node name="Customize" type="Button" parent="UI/Title/Center/Box/Menu"]
+custom_minimum_size = Vector2(150, 24)
 layout_mode = 2
 text = "CUSTOMIZE"
 
-[node name="Options" type="Button" parent="UI/Title/Center/Box/Buttons"]
-custom_minimum_size = Vector2(88, 22)
+[node name="Shop" type="Button" parent="UI/Title/Center/Box/Menu"]
+custom_minimum_size = Vector2(150, 24)
+layout_mode = 2
+text = "SHOP"
+
+[node name="Options" type="Button" parent="UI/Title/Center/Box/Menu"]
+custom_minimum_size = Vector2(150, 24)
 layout_mode = 2
 text = "OPTIONS"
 
-[node name="Quit" type="Button" parent="UI/Title/Center/Box/Buttons"]
-custom_minimum_size = Vector2(88, 22)
+[node name="Quit" type="Button" parent="UI/Title/Center/Box/Menu"]
+custom_minimum_size = Vector2(150, 24)
 layout_mode = 2
 text = "QUIT"
 
-[node name="Best" type="Label" parent="UI/Title/Center/Box"]
+[node name="Footer" type="HBoxContainer" parent="UI/Title/Center/Box"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="CoinIcon" type="TextureRect" parent="UI/Title/Center/Box/Footer"]
+layout_mode = 2
+texture = ExtResource("19_coin")
+stretch_mode = 5
+
+[node name="Coins" type="Label" parent="UI/Title/Center/Box/Footer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.4, 1)
+text = "0"
+
+[node name="Best" type="Label" parent="UI/Title/Center/Box/Footer"]
 modulate = Color(0.6, 0.56, 0.52, 1)
 layout_mode = 2
-text = "BEST RANK 0"
-horizontal_alignment = 1
+text = "    BEST RANK 0"
+
+[node name="Setup" parent="UI" instance=ExtResource("17_setup")]
+
+[node name="Shop" parent="UI" instance=ExtResource("18_shop")]
 
 [node name="Options" type="Control" parent="UI"]
 visible = false
@@ -441,9 +434,9 @@ custom_minimum_size = Vector2(110, 14)
 layout_mode = 2
 size_flags_vertical = 4
 min_value = 0.7
-max_value = 1.8
+max_value = 2.2
 step = 0.05
-value = 1.0
+value = 1.6
 
 [node name="Master" type="HBoxContainer" parent="UI/Options/Center/Panel/Box/Cols/Left"]
 layout_mode = 2
@@ -742,6 +735,13 @@ layout_mode = 2
 text = "EQUIPPED"
 autowrap_mode = 2
 
+[node name="Buy" type="Button" parent="UI/Customize/Panel/Box"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
+text = "BUY 0"
+icon = ExtResource("19_coin")
+
 [node name="Back" type="Button" parent="UI/Customize/Panel/Box"]
 layout_mode = 2
 text = "BACK"
@@ -838,6 +838,12 @@ theme_override_font_sizes/font_size = 48
 text = "CHECKMATE"
 horizontal_alignment = 1
 
+[node name="Mode" type="Label" parent="UI/GameOver/Center/Panel/Box"]
+modulate = Color(0.75, 0.6, 1, 1)
+layout_mode = 2
+text = "CLASSIC"
+horizontal_alignment = 1
+
 [node name="Cause" type="Label" parent="UI/GameOver/Center/Panel/Box"]
 layout_mode = 2
 text = "TAKEN BY A BLACK ROOK"
@@ -860,12 +866,20 @@ layout_mode = 2
 text = "BEST 0"
 horizontal_alignment = 1
 
+[node name="Coins" type="Label" parent="UI/GameOver/Center/Panel/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.4, 1)
+text = "+0 COINS"
+horizontal_alignment = 1
+
 [node name="Earned" type="Label" parent="UI/GameOver/Center/Panel/Box"]
 visible = false
+custom_minimum_size = Vector2(250, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.78, 0.4, 1)
 text = "EARNED"
 horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="Buttons" type="HBoxContainer" parent="UI/GameOver/Center/Panel/Box"]
 layout_mode = 2
@@ -880,4 +894,4 @@ text = "PLAY AGAIN"
 [node name="Pieces" type="Button" parent="UI/GameOver/Center/Panel/Box/Buttons"]
 custom_minimum_size = Vector2(100, 22)
 layout_mode = 2
-text = "PIECES"
+text = "CHANGE GAME"

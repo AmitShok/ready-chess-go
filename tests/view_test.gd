@@ -148,6 +148,16 @@ func _ready() -> void:
 		await frames()
 		check("%s: the title screen fits" % label, fits(game.title.get_node("Center/Box")), str(game.title.get_node("Center/Box").get_global_rect()))
 		game.title.close()
+		game.setup.open("knight", false, true)
+		await frames()
+		check("%s: the game setup screen fits" % label, fits(game.setup.get_node("Center/Panel")), str(game.setup.get_node("Center/Panel").get_global_rect()))
+		game.setup.close()
+		game.title.close()
+		game.shop_menu.open()
+		await frames()
+		check("%s: the shop fits" % label, fits(game.shop_menu.get_node("Center/Panel")), str(game.shop_menu.get_node("Center/Panel").get_global_rect()))
+		game.shop_menu.close()
+		game.title.close()
 		game.options.open()
 		await frames()
 		check("%s: the options fit" % label, fits(game.options.get_node("Center/Panel")), str(game.options.get_node("Center/Panel").get_global_rect()))
@@ -242,6 +252,10 @@ func _ready() -> void:
 	await frames()
 	check("a plain tap on a look still picks it", Looks.shown[Cosmetics.PIECES] == "bone_blood", Looks.shown[Cosmetics.PIECES])
 	# A real mouse (not a touch turned into a mouse) can drag the list too.
+	sc.scroll_vertical = 0
+	await frames(2)
+	list_rect = sc.get_global_rect()
+	start = Vector2(list_rect.get_center().x, list_rect.end.y - 8)
 	var xf: Transform2D = get_viewport().get_screen_transform()
 	var down := InputEventMouseButton.new()
 	down.button_index = MOUSE_BUTTON_LEFT
@@ -262,7 +276,7 @@ func _ready() -> void:
 	Input.parse_input_event(release)
 	Input.flush_buffered_events()
 	await frames(4)
-	check("a mouse drag scrolls it on desktop", sc.scroll_vertical >= 40, str(sc.scroll_vertical))
+	check("a mouse drag scrolls it on desktop", sc.scroll_vertical >= mini(40, int(sc._max_scroll()) - 1), "%d of %d" % [sc.scroll_vertical, int(sc._max_scroll())])
 	(game.customize.grid.get_child(0) as Control).grab_focus()
 	await frames(2)
 	sc.scroll_vertical = 0
@@ -285,8 +299,12 @@ func _ready() -> void:
 	game.to_title()
 	await frames()
 	check("the layout stays left to right", get_tree().root.get_layout_direction() == Window.LAYOUT_DIRECTION_LTR and not game.title.is_layout_rtl() and not game.hud.is_layout_rtl())
-	var pieces: GridContainer = game.title.pieces_box
+	game.title.close()
+	game.setup.open("knight", false, false)
+	await frames()
+	var pieces: GridContainer = game.setup.pieces_box
 	check("the piece buttons keep their order (pawn on the left)", (pieces.get_child(0) as Control).get_global_rect().position.x < (pieces.get_child(1) as Control).get_global_rect().position.x)
+	game.setup.close()
 	check("the score stays in the top-left corner", game.hud.score.get_global_rect().position.x < 40)
 	game.title.close()
 	game.options.open()
