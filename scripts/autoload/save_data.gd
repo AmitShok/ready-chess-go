@@ -9,8 +9,11 @@ signal progress_changed
 
 ## 2: brightness default raised from 1.0 to 1.6 (old saves are moved up).
 const VERSION := 2
-## Best rank (on any piece) needed to unlock each piece.
-const UNLOCK_RANK := {"pawn": 0, "knight": 0, "king": 0, "bishop": 25, "rook": 50, "queen": 100}
+## Best rank (on any piece, any mode) needed to unlock each piece. Only the
+## pawn is yours at the start; the rest come in order of power, and the queen
+## needs rank 220, where the board reaches full difficulty. (Each can also be
+## bought in the Shop: see Shop.PIECE_PRICES.)
+const UNLOCK_RANK := {"pawn": 0, "king": 30, "knight": 60, "bishop": 100, "rook": 150, "queen": 220}
 
 var path := "user://ready_chess_go.cfg"
 
@@ -35,7 +38,7 @@ var best := {}              # piece -> best rank
 var best_overall := 0
 var runs := 0
 var total_ranks := 0
-var last_piece := "knight"
+var last_piece := "pawn"
 ## Options > UNLOCK EVERYTHING: every piece and look, no challenges needed.
 var unlock_all := false
 ## Challenge counters (see Cosmetics.STAT_KEYS).
@@ -231,7 +234,7 @@ func reset_progress() -> void:
 	total_ranks = 0
 	stats = {}
 	unlock_all = false
-	last_piece = "knight"
+	last_piece = "pawn"
 	coins = 0
 	bought = []
 	powerups = {}
@@ -423,8 +426,8 @@ func _read(cfg: ConfigFile) -> void:
 		best_overall = maxi(best_overall, int(best[k]))
 	runs = _count(cfg.get_value("progress", "runs", 0))
 	total_ranks = _count(cfg.get_value("progress", "total_ranks", 0))
-	var lp: Variant = cfg.get_value("progress", "last_piece", "knight")
-	last_piece = lp if lp is String and lp in ChessMoves.KINDS else "knight"
+	var lp: Variant = cfg.get_value("progress", "last_piece", "pawn")
+	last_piece = lp if lp is String and lp in ChessMoves.KINDS else "pawn"
 	unlock_all = _flag(cfg.get_value("progress", "unlock_all", false), false)
 	stats = {}
 	var saved_stats: Variant = cfg.get_value("progress", "stats", {})

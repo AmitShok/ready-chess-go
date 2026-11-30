@@ -62,7 +62,7 @@ Coins lie on some squares, mostly on plain ranks but sometimes on patrol ranks a
 | Second Chance | 40 | The first time you're taken, you rise again on a safe square a little way back, untouchable for 2 seconds |
 | Hourglass | 25 | The Hand creeps 40% slower for the whole run |
 | Lucky Coin | 20 | Every coin and gem is worth double for the run |
-| Bishop / Rook / Queen | 150 / 300 / 500 | Play the piece now instead of reaching rank 25 / 50 / 100 first |
+| King / Knight / Bishop / Rook / Queen | 250 / 500 / 800 / 1200 / 1800 | Play the piece now instead of reaching rank 30 / 60 / 100 / 150 / 220 first |
 
 You can own several of each power-up. One of each owned power-up is used up automatically at the start of your next run, and the HUD shows which are active.
 
@@ -104,16 +104,18 @@ The game plays fully by touch, held upright or sideways, and switches live when 
 
 ## The pieces
 
-| Piece | Moves | Unlocked |
-| --- | --- | --- |
-| **Pawn** | Forward one, diagonally forward one, or a double step. Never sideways, never back. | From the start |
-| **Knight** | The L. Jumps over anything standing in the way. | From the start |
-| **King** | One square in any direction. | From the start |
-| **Bishop** | Diagonals, up to 3 squares. Columns and statues stop it. | Reach rank 25 |
-| **Rook** | Straight lines, up to 3 squares. Columns and statues stop it. | Reach rank 50 |
-| **Queen** | Any line, up to 3 squares. | Reach rank 100 |
+You start with **only the pawn**. Every other piece is earned by reaching a rank (with any piece, in any mode), in order of power, and they come late: the queen needs rank 220, where the board reaches full difficulty. Each can also be bought in the Shop, at a steep price.
 
-Sliding pieces are capped at 3 squares so they can't fly across the whole board in one move. Best ranks are kept for each piece.
+| Piece | Moves | Unlocked at | Shop |
+| --- | --- | --- | --- |
+| **Pawn** | Forward one, diagonally forward one, or a double step. Never sideways, never back. | From the start | - |
+| **King** | One square in any direction. | Rank 30 | 250 |
+| **Knight** | The L. Jumps over anything standing in the way. | Rank 60 | 500 |
+| **Bishop** | Diagonals, up to 3 squares. Columns and statues stop it. | Rank 100 | 800 |
+| **Rook** | Straight lines, up to 3 squares. Columns and statues stop it. | Rank 150 | 1200 |
+| **Queen** | Any line, up to 3 squares. | Rank 220 | 1800 |
+
+Sliding pieces are capped at 3 squares so they can't fly across the whole board in one move. Best ranks are kept for each piece. A promotion square can still turn a pawn into any other piece for the rest of a run, so you get a taste of the locked pieces early.
 
 ## The board
 
@@ -290,7 +292,7 @@ That runs, in order: the Aseprite Lua scripts (`tools/art_*.lua`, each keeps an 
 powershell -File tools/run_tests.ps1
 ```
 
-Six headless suites, each with its own isolated save profile and silent audio: the rules and board generator (34 checks), full gameplay on the real scene (56), saving and loading (62), customization and challenges (54), modes, coins and the shop (48), and phones, tablets, touch and Hebrew phones (112). 366 checks in all. A suite fails on any failed check, any script error, or if it never reports a result. See [docs/VALIDATION.md](docs/VALIDATION.md). Screenshots are re-rendered with:
+Six headless suites, each with its own isolated save profile and silent audio: the rules and board generator (34 checks), full gameplay on the real scene (58), saving and loading (62), customization and challenges (54), modes, coins and the shop (50), and phones, tablets, touch and Hebrew phones (112). 370 checks in all. A suite fails on any failed check, any script error, or if it never reports a result. See [docs/VALIDATION.md](docs/VALIDATION.md). Screenshots are re-rendered with:
 
 ```powershell
 powershell -File tools/godot.ps1 --audio-driver Dummy res://tests/capture.tscn -- --save-profile=capture

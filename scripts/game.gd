@@ -73,7 +73,7 @@ const DEATHS := {
 
 var state := State.TITLE
 ## The piece this run started as (records are kept for it even after promotion).
-var piece := "knight"
+var piece := "pawn"
 var scroll := -1.0
 var best_row := 0
 var started := false
@@ -158,7 +158,7 @@ func _ready() -> void:
 		setup.open(piece, shifting, hard))
 	SaveData.settings_changed.connect(_apply_filter)
 	_apply_filter()
-	piece = SaveData.last_piece if SaveData.is_unlocked(SaveData.last_piece) else "knight"
+	piece = SaveData.last_piece if SaveData.is_unlocked(SaveData.last_piece) else "pawn"
 	show_equipped()
 	to_title()
 	Sfx.start_loops()
@@ -277,7 +277,7 @@ func show_equipped() -> void:
 func _on_progress_changed() -> void:
 	show_equipped()
 	if not SaveData.is_unlocked(piece):
-		piece = "knight"
+		piece = "pawn"
 	title.refresh()
 	setup.refresh()
 

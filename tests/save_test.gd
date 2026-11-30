@@ -98,7 +98,7 @@ func _ready() -> void:
 	check("unlocks come back with the progress (everything, as UNLOCK EVERYTHING was on)", r.is_unlocked("queen") and Cosmetics.is_unlocked(Cosmetics.find(Cosmetics.PIECES, "starlight"), r))
 	r.unlock_all = false
 	r.bought.clear()
-	check("and without it (or the rook bought), rank 33 earns the bishop but not the rook", r.is_unlocked("bishop") and not r.is_unlocked("rook"))
+	check("and without it (or the rook bought), rank 33 earns the king but not the knight", r.is_unlocked("king") and not r.is_unlocked("knight"))
 	r.free()
 	check("no temporary file is left behind", not FileAccess.file_exists(SaveData.path + ".tmp"))
 
@@ -119,7 +119,7 @@ func _ready() -> void:
 	r.free()
 	wipe()
 	r = reader()
-	check("with no save at all, the game starts fresh", r.runs == 0 and r.best.is_empty() and same(r.brightness, SaveData.BRIGHTNESS_DEFAULT) and r.last_piece == "knight")
+	check("with no save at all, the game starts fresh", r.runs == 0 and r.best.is_empty() and same(r.brightness, SaveData.BRIGHTNESS_DEFAULT) and r.last_piece == "pawn")
 	r.free()
 
 	print("Browser copy (web builds)")
@@ -199,7 +199,7 @@ func _ready() -> void:
 	check("unknown pieces and negative bests are dropped", same(r.best, {"queen": 12}), str(r.best))
 	check("the overall best is never below a piece's best", r.best_overall == 12)
 	check("counters can't go negative", r.runs == 0)
-	check("an unknown last piece falls back to the knight", r.last_piece == "knight")
+	check("an unknown last piece falls back to the pawn", r.last_piece == "pawn")
 	check("bad challenge counters are dropped", same(r.stats, {"crossed_queen": 4}), str(r.stats))
 	check("an unknown look falls back to the default", r.piece_set == "ivory_ebony" and r.background == "crypt")
 	check("a look that isn't earned (yet) falls back to the default", r.board_theme == "crypt")

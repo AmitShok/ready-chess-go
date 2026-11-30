@@ -13,10 +13,11 @@ Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compat
 - **Aiming:** the knight's default advance is a long forward L, the king's is straight ahead; the arrow-key cursor picks the expected squares; squares are named in chess notation.
 - **Generator:** same seed, same board (400 ranks); first four ranks plain; rank 0 empty; all four lane types appear; never more than 4 obstacles on a rank; every patrol has movers; every abyss has at least two slabs; difficulty runs 0 to 1.
 
-## Gameplay: 56 / 56 passed
+## Gameplay: 58 / 58 passed
 
 `tests/gameplay_test.tscn` instantiates the real `scenes/game.tscn` and steps it at 60 fps on hand-built ranks.
 
+- **Unlocks:** a new game starts with only the pawn (selected on the setup screen); the other pieces unlock in order of power (king 30, knight 60, bishop 100, rook 150, queen 220); rank 30 earns the king but not the knight, and the panel announces it.
 - **Main menu:** no piece buttons; PLAY opens the game setup screen (where locked pieces show what earns them); BACK returns.
 - **Title and countdown:** opens on the title; locked pieces show their unlock rank; PLAY starts READY, CHESS, GO! in order, then play.
 - **Moving:** start on e1; the camera waits for the first move; the king has 5 moves on rank 0; illegal moves and moves mid-hop are refused; landing updates the rank, score and square name; a column blocks a square but not its diagonal.
@@ -40,7 +41,7 @@ Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compat
 - **Bad values:** volumes and brightness are clamped, wrong types keep their defaults, unknown pieces and negative bests are dropped, the overall best is never below a piece's best, counters can't go negative, an unknown last piece falls back to the knight; bad challenge counters are dropped; an unknown look, or one the file hasn't earned, falls back to the default.
 - **From the game:** an options change is saved at once (no need to press BACK); toggles too; mute is remembered; the chosen piece is saved as the run starts; restarting, resigning and closing the window mid-run all record the run's best rank; a run with no moves isn't counted; a checkmate is recorded once, not again when you play on.
 
-## Modes, coins and the shop: 48 / 48 passed
+## Modes, coins and the shop: 50 / 50 passed
 
 `tests/modes_test.tscn` plays the new features on the real game scene.
 
@@ -49,7 +50,7 @@ Run with Godot 4.7 stable (official) on Windows. Rendered checks used the Compat
 - **Shifting:** the HUD announces a different next piece; after 3 moves you're still the same piece; on the 4th you become the announced one and a new one is announced.
 - **Hard:** only the cursor is shown; an illegal move is refused, pulls the Hand a rank closer and warns ILLEGAL MOVE; the cursor stays where you tried and moves freely; a legal move works; clicking finds any square.
 - **Coins:** landing picks a coin up (HUD counts it); a gem is worth 5; coins are banked at the end of the run; the generator scatters coins and the odd gem.
-- **Shop:** can't buy without enough coins; power-ups and a piece can be bought, and a bought piece shows as owned.
+- **Shop:** can't buy without enough coins; power-ups can be bought; every piece but the pawn is sold, steeply; a bought piece unlocks and shows as owned.
 - **Power-ups in play:** one of each is used per run and shown on the HUD; Lucky Coin doubles coins; Hourglass slows the creep; Second Chance revives you on a safe plain rank, untouchable for a moment, once; the checkmate panel shows the mode and coins.
 - **Bests per mode:** a Shifting + Hard run records its own best but not the Classic per-piece best.
 - **Buying looks:** a locked look offers BUY; buying unlocks and equips it; without enough coins nothing happens.

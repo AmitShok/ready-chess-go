@@ -52,7 +52,18 @@ func _ready() -> void:
 	check("the main menu has no piece buttons, just the menu", game.title.get_node_or_null("Center/Box/Pieces") == null and game.title.play_button.visible)
 	game.title.play_requested.emit()
 	check("PLAY opens the game setup screen", game.setup.visible and not game.title.visible)
-	check("locked pieces show what earns them", (game.setup.buttons["queen"] as Button).text == "RANK 100")
+	check("locked pieces show what earns them", (game.setup.buttons["queen"] as Button).text == "RANK 220")
+	var only_pawn := true
+	for k in ChessMoves.KINDS:
+		if SaveData.is_unlocked(k) != (k == "pawn"):
+			only_pawn = false
+	check("a new game starts with only the pawn", only_pawn and game.setup.selected == "pawn")
+	var ladder: Array = ["king", "knight", "bishop", "rook", "queen"].map(func(k: String) -> int: return int(SaveData.UNLOCK_RANK[k]))
+	var rising := true
+	for i in range(1, ladder.size()):
+		if ladder[i] <= ladder[i - 1]:
+			rising = false
+	check("the rest unlock in order of power, and late (queen at rank 220)", rising and int(SaveData.UNLOCK_RANK["king"]) >= 30 and int(SaveData.UNLOCK_RANK["queen"]) == 220, str(ladder))
 	game.setup.close()
 	check("BACK returns to the main menu", game.title.visible)
 	game.start_run("king")
@@ -220,8 +231,8 @@ func _ready() -> void:
 	game.player.begin_move({"x": 4.0, "row": 1, "dist": 1})
 	run(0.4)
 	check("a run is recorded when it ends", SaveData.runs > 0 and SaveData.best_for("knight") == 30, str(SaveData.best))
-	check("rank 25 earns the bishop", SaveData.is_unlocked("bishop") and not SaveData.is_unlocked("rook"))
-	check("the game over panel announces it", "BISHOP" in game.result.get("unlocked", []) or "bishop" in game.result.get("unlocked", []), str(game.result))
+	check("rank 30 earns the king, but not the knight", SaveData.is_unlocked("king") and not SaveData.is_unlocked("knight"))
+	check("the game over panel announces it", "KING" in game.result.get("unlocked", []), str(game.result))
 	var reloaded := ConfigFile.new()
 	reloaded.load(SaveData.path)
 	check("the record is saved to disk", int((reloaded.get_value("progress", "best", {}) as Dictionary).get("knight", 0)) == 30)

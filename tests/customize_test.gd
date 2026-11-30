@@ -205,7 +205,7 @@ func _ready() -> void:
 	game.options.answer(true)
 	check("YES resets: locked again and default looks back on the board", not SaveData.unlock_all and SaveData.piece_set == "ivory_ebony" and Looks.shown[Cosmetics.PIECES] == "ivory_ebony")
 	game.setup.refresh()
-	check("the setup screen locks the queen again", (game.setup.buttons["queen"] as Button).text == "RANK 100")
+	check("the setup screen locks the queen again", (game.setup.buttons["queen"] as Button).text == "RANK 220")
 	check("the unlock button is offered again", not game.options.unlock_button.disabled)
 	game.options.close()
 

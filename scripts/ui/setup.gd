@@ -23,7 +23,7 @@ const MODE_TEXT := {
 @onready var start_button: Button = $Center/Panel/Box/Buttons/Start
 @onready var back_button: Button = $Center/Panel/Box/Buttons/Back
 
-var selected := "knight"
+var selected := "pawn"
 var shifting := false
 var hard := false
 var buttons := {}
@@ -51,7 +51,7 @@ func open(kind: String, p_shifting: bool, p_hard: bool) -> void:
 	shifting = p_shifting
 	hard = p_hard
 	refresh()
-	_select(kind if SaveData.is_unlocked(kind) else "knight")
+	_select(kind if SaveData.is_unlocked(kind) else "pawn")
 	_show_mode()
 	start_button.grab_focus()
 
@@ -92,7 +92,7 @@ func refresh() -> void:
 		b.text = ChessMoves.NAMES[kind] if earned else "RANK %d" % SaveData.UNLOCK_RANK[kind]
 		b.modulate = Color.WHITE if earned else Color(0.6, 0.58, 0.6)
 	if visible and not SaveData.is_unlocked(selected):
-		_select("knight")
+		_select("pawn")
 
 
 func _select(kind: String) -> void:

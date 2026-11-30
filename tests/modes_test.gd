@@ -67,7 +67,7 @@ func _ready() -> void:
 	game.setup.start_requested.connect(func(k: String, s: bool, h: bool) -> void: got.append([k, s, h]), CONNECT_ONE_SHOT)
 	game.setup.set_mode(true, true)
 	game.setup.start()
-	check("START begins the run with the chosen piece and modes", got.size() == 1 and got[0] == ["knight", true, true] and game.state == game.State.COUNTDOWN and game.shifting and game.hard, str(got))
+	check("START begins the run with the chosen piece and modes", got.size() == 1 and got[0] == ["pawn", true, true] and game.state == game.State.COUNTDOWN and game.shifting and game.hard, str(got))
 	check("and the choice is remembered", SaveData.shifting and SaveData.hard)
 	check("and no menu is left on screen over the game", not game.title.visible and not game.setup.visible and game.hud.visible)
 
@@ -149,14 +149,15 @@ func _ready() -> void:
 	check("SHOP opens the shop", game.shop_menu.visible)
 	game.shop_menu.buy(1)
 	check("you can't buy what you can't afford", SaveData.coins == 10 and int(SaveData.powerups.get("hourglass", 0)) == 0 and game.shop_menu.status.text.begins_with("NOT ENOUGH"))
-	SaveData.coins = 1000
+	SaveData.coins = 2000
 	game.shop_menu.buy(0)
 	game.shop_menu.buy(1)
 	game.shop_menu.buy(2)
-	check("power-ups can be bought", SaveData.coins == 1000 - 40 - 25 - 20 and SaveData.powerups == {"second_chance": 1, "hourglass": 1, "lucky": 1}, str(SaveData.powerups))
-	game.shop_menu.buy(5)
-	check("a piece can be bought before its rank", SaveData.is_unlocked("queen") and SaveData.coins == 915 - 500)
-	check("and then shows as owned", (game.shop_menu.rows[5].get_node("Buy") as Button).disabled)
+	check("power-ups can be bought", SaveData.coins == 2000 - 40 - 25 - 20 and SaveData.powerups == {"second_chance": 1, "hourglass": 1, "lucky": 1}, str(SaveData.powerups))
+	check("the shop sells every piece but the pawn, steeply", game.shop_menu.PIECES == ["king", "knight", "bishop", "rook", "queen"] and int(Shop.PIECE_PRICES["queen"]) >= 1500)
+	game.shop_menu.buy(7)
+	check("a piece can be bought before its rank", SaveData.is_unlocked("queen") and SaveData.coins == 1915 - int(Shop.PIECE_PRICES["queen"]))
+	check("and then shows as owned", (game.shop_menu.rows[7].get_node("Buy") as Button).disabled)
 	game.shop_menu.close()
 
 	print("Power-ups in play")

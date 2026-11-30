@@ -1,25 +1,27 @@
 class_name ShopMenu
 extends Control
 ## The Shop (main menu > SHOP): spend coins on power-ups for your next run, or
-## on a piece before you've reached its rank. (Looks are bought in Customize.)
+## on any piece but the pawn before you've reached its rank. (Looks are bought
+## in Customize.)
 
 signal closed
 
 const ICONS := "res://assets/textures/%s.png"
-const PIECES: Array[String] = ["bishop", "rook", "queen"]
+const PIECES: Array[String] = ["king", "knight", "bishop", "rook", "queen"]
+const ROWS := 8   # 3 power-ups, then the 5 pieces
 
 @onready var wallet: Label = $Center/Panel/Box/Wallet/Coins
 @onready var scroll: TouchScroll = $Center/Panel/Box/Scroll
 @onready var status: Label = $Center/Panel/Box/Status
 @onready var back: Button = $Center/Panel/Box/Back
 
-## Row nodes: 3 power-ups then 3 pieces. Each row: Icon, Info/Name, Info/Desc, Buy.
+## Row nodes: 3 power-ups then 5 pieces. Each row: Icon, Info/Name, Info/Desc, Buy.
 var rows: Array[Control] = []
 
 
 func _ready() -> void:
 	var list := $Center/Panel/Box/Scroll/Rows
-	for i in 6:
+	for i in ROWS:
 		var row: Control = list.get_node("Row%d" % i)
 		rows.append(row)
 		(row.get_node("Buy") as Button).pressed.connect(buy.bind(i))
@@ -47,7 +49,7 @@ func refresh() -> void:
 		var p: Dictionary = Shop.POWERUPS[i]
 		var owned := int(SaveData.powerups.get(p.id, 0))
 		_fill(rows[i], load(ICONS % p.icon), p.name + ("  x%d" % owned if owned > 0 else ""), p.desc, int(p.price), true)
-	for i in 3:
+	for i in PIECES.size():
 		var kind: String = PIECES[i]
 		var have := SaveData.is_unlocked(kind)
 		_fill(rows[3 + i], load(ICONS % ("icon_" + kind)), ChessMoves.NAMES[kind],
@@ -66,7 +68,7 @@ func _fill(row: Control, icon: Texture2D, title: String, text: String, price: in
 	b.modulate = Color.WHITE if SaveData.coins >= price or not for_sale else Color(0.75, 0.6, 0.6)
 
 
-## Buys row \`i\` (0-2 power-ups, 3-5 pieces).
+## Buys row `i` (0-2 power-ups, 3-7 pieces).
 func buy(i: int) -> void:
 	var ok := false
 	var price := 0

@@ -113,7 +113,7 @@ func _ready() -> void:
 	game.to_title()
 	game.title.play_requested.emit()
 	game.setup.set_mode(true, false)
-	game.setup._select("knight")
+	game.setup._select("pawn")
 	run(0.2)
 	await shot("setup")
 	game.setup.close()

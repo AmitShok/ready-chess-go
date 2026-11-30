@@ -2,7 +2,7 @@ class_name Shop
 extends RefCounted
 ## What coins buy, apart from looks (whose prices live in Cosmetics):
 ##   power-ups   one-run boosts; each one owned is used up on your next run
-##   pieces      the bishop, rook and queen, without reaching their rank first
+##   pieces      any piece but the pawn, without reaching its rank first
 
 const POWERUPS := [
 	{"id": "second_chance", "name": "SECOND CHANCE", "icon": "icon_life", "price": 40,
@@ -13,8 +13,9 @@ const POWERUPS := [
 		"desc": "Every coin and gem is worth double for the run."},
 ]
 
-## Buying a piece outright (instead of reaching its rank).
-const PIECE_PRICES := {"bishop": 150, "rook": 300, "queen": 500}
+## Buying a piece outright (instead of reaching its rank). Steep on purpose:
+## pieces are meant to be earned.
+const PIECE_PRICES := {"king": 250, "knight": 500, "bishop": 800, "rook": 1200, "queen": 1800}
 
 ## How much slower the Hand creeps with an Hourglass.
 const HOURGLASS_CREEP := 0.6
